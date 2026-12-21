@@ -1,0 +1,31 @@
+{
+  "apis": {
+    "hexium_limited_items": {
+      "url": "https://hexium.wtf/apisite/catalog/v1/search/items",
+      "details_url": "https://hexium.wtf/apisite/catalog/v1/catalog/items/details",
+      "thumbnails_url": "https://hexium.wtf/apisite/thumbnails/v1/assets",
+      "params": {
+        "category": 0,
+        "limit": 30,
+        "sortType": 0,
+        "creatorType": 1,
+        "currency": 3
+      },
+      "items_field": "data",
+      "next_cursor_field": "nextPageCursor",
+      "cursor_parameter": "cursor",
+      "total_field": "_total",
+      "details_batch_size": 30,
+      "thumbnails_batch_size": 30,
+      "thumbnail_params": {
+        "size": "420x420",
+        "format": "Png",
+        "isCircular": "false"
+      },
+      "limited_item_restrictions": [
+        "Limited",
+        "LimitedUnique"
+      ]
+    }
+  }
+}

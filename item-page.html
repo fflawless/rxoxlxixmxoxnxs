@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#242021">
+    <title>Limited Item | Rolimon's</title>
+    <link rel="stylesheet" href="https://www.rolimons.com/css/sitecombined2.css">
+    <style>
+        body {background:#24282d;}
+        #page_content_container {display:flex;justify-content:center;align-items:flex-start;max-width:1822px;margin:0 auto;width:100%;}
+        #page_content_body {width:100%;max-width:1138px;padding-bottom:32px;}
+        .item-page-nav {min-height:56px;}
+        .item-page-nav .navbar-brand {font-weight:600;}
+        .item-page-nav .nav-link {color:#dcdfe2;}
+        .page_title {color:#ddd;font-size:1.6em;font-weight:500;margin-right:.175em;word-break:break-word;}
+        .section_header {color:#ddd;font-size:1.4em;font-weight:500;margin-bottom:0;}
+        .item-page-title-row {display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap;}
+        .item-page-title-copy {display:flex;align-items:center;gap:.45rem;min-width:0;}
+        .item-page-title-copy .page_title {margin:0;}
+        .item-page-external-link {color:#89b7d4;line-height:1;}
+        .item-page-external-link svg {width:16px;height:16px;fill:currentColor;}
+        .item-page-subtitle {color:#5bc0de;font-size:.95rem;margin-top:.2rem;}
+        .item-page-actions {display:flex;gap:.4rem;flex-wrap:wrap;}
+        .item-page-action {background:#0084dd;border:0;border-radius:20px;color:#fff;font-size:.8rem;font-weight:600;padding:.4rem .8rem;}
+        .item-page-action:hover {background:#0875bd;color:#fff;}
+        .item-page-action-status {color:#c6d0d6;font-size:.85rem;margin:.25rem 0 0;}
+        .item-page-thumbnail-container {position:relative;display:inline-block;width:250px;height:250px;margin:1rem;background:linear-gradient(145deg,#343a40,#262b30);overflow:hidden;}
+        .item-page-thumbnail-container img {display:block;width:250px;height:250px;max-width:100%;object-fit:contain;background:transparent;}
+        .nav-tabs {display:flex;}
+        .nav-tabs li {display:flex;flex:1;margin:auto;}
+        .nav-tabs li a {flex:1;}
+        .item-page-tabs {margin:0 0 12px;padding:0;list-style:none;}
+        .item-page-tab-content {min-height:250px;}
+        .item-page-stats {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;padding:0 10px 12px;}
+        .item-page-stat {display:flex;align-items:flex-start;min-width:0;padding:7px 2px;}
+        .item-page-stat-icon {display:inline-flex;flex:0 0 20px;align-items:center;justify-content:center;width:20px;height:20px;margin-top:3px;color:#7a8288;}
+        .item-page-stat-icon svg {width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+        .item-page-stat-copy {min-width:0;margin-left:10px;}
+        .stat-header {color:#7a8288;font-size:.82em;}
+        .stat-data {margin:0;color:#eee;font-size:1em;font-weight:500;overflow-wrap:anywhere;}
+        .value-stats-grid {display:grid;column-gap:1rem;row-gap:1rem;grid-template-columns:repeat(2,minmax(0,1fr));}
+        .value-stat-box {padding:12px 8px 12px 12px;border-top:2px solid #0084dd;}
+        .value-stat-header {color:#89b7d4;font-weight:500;}
+        .value-stat-data {color:#eee;font-weight:600;line-height:1.15em;}
+        @media (min-width:768px) {.value-stats-grid {grid-template-columns:repeat(4,minmax(0,1fr));}}
+        .item-page-section {margin:1.25rem 12px 0;}
+        .item-chart-tabs {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:.5rem;}
+        .item-chart-tab {background:#30363c;border:0;border-bottom:2px solid transparent;color:#aab2b8;font-size:.85rem;padding:.65rem .25rem;}
+        .item-chart-tab.active {border-bottom-color:#ddd;color:#fff;}
+        .item-chart-panel {position:relative;min-height:280px;margin-top:.25rem;overflow:hidden;background-color:#30363c;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:100% 35px,90px 100%;color:#aab2b8;padding:.75rem;}
+        .item-chart-svg {display:block;width:100%;height:220px;}
+        .item-chart-empty {display:flex;align-items:center;justify-content:center;min-height:220px;text-align:center;font-size:.82rem;}
+        .item-ownership-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem;margin-top:.5rem;}
+        .item-ownership-stat {min-height:52px;padding:.45rem .65rem;background:#343a40;border-top:2px solid #0084dd;text-align:center;}
+        .item-ownership-label {color:#89b7d4;font-size:.78rem;}
+        .item-ownership-value {color:#eee;font-weight:600;}
+        .item-owner-list-empty {margin-top:.5rem;padding:1rem;background:#30363c;color:#aab2b8;}
+        .about-item-anchor-target {scroll-margin-top:72px;}
+        .about-item-card {background:linear-gradient(180deg,#343a40 0%,#2d3237 100%);border:1px solid rgba(122,130,136,.22);border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.025);}
+        .about-item-kicker {color:#9aa6af;font-size:.86rem;font-weight:700;text-transform:uppercase;letter-spacing:.035em;}
+        .about-item-overview {color:#e7ecef;font-size:.98rem;line-height:1.55;}
+        .about-item-divider {height:1px;background:rgba(255,255,255,.06);margin:1rem 0;}
+        .about-item-description {color:#dce3e8;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;}
+        .item-identifier {margin:1.25rem 12px 2rem;padding-top:.8rem;border-top:1px solid rgba(255,255,255,.08);}
+        .item-identifier-label {color:#9aa6af;font-size:.8rem;font-weight:700;letter-spacing:.04em;margin-bottom:.35rem;}
+        .copy-id-button {display:inline-flex;align-items:center;gap:.4rem;cursor:pointer;background:#2c3238;border:1px solid #56616a;border-radius:999px;padding:.38rem .72rem;color:#dce3e8;font-size:.9rem;}
+        .copy-id-button:hover {border-color:#89b7d4;color:#fff;}
+        .about-item-fact-label {color:#89b7d4;font-weight:700;}
+        .about-item-fact-value {color:#f2f2f2;font-weight:700;overflow-wrap:anywhere;}
+        .copy-id-icon {display:inline-flex;align-items:center;justify-content:center;width:1.05em;height:1.05em;margin-left:3px;color:#7a8288;line-height:1;}
+        .copy-id-icon svg {width:100%;height:100%;}
+        .copy-id-status {display:inline-block;margin-left:.5rem;color:#89b7d4;font-size:.85rem;}
+        @media (max-width:767px) {.item-page-title-row {margin-left:12px;margin-right:12px;} .item-page-actions {width:100%;} .item-page-action {font-size:.75rem;padding:.38rem .65rem;} .item-ownership-grid {grid-template-columns:repeat(2,minmax(0,1fr));} .item-page-thumbnail-container {width:220px;height:220px;margin:12px auto;} .item-page-thumbnail-container img {width:220px;height:220px;} .value-stats-grid {margin-left:8px;margin-right:8px;} }
+        @media (max-width:575px) {.item-page-stats {gap:0 6px;padding:0 4px 10px;} .stat-header {font-size:.76em;} .stat-data {font-size:.92em;} .about-item-description {font-size:.9rem;line-height:1.45;} .item-chart-tabs {grid-template-columns:repeat(3,minmax(0,1fr));} .item-page-section,.item-identifier {margin-left:8px;margin-right:8px;}}
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-md navbar-dark bg-primary px-3 item-page-nav">
+        <a class="navbar-brand" href="/">Rolimon's</a>
+        <div class="navbar-nav ml-auto flex-row">
+            <a class="nav-link px-2" href="/">Home</a>
+            <a class="nav-link px-2" href="/players/">Players</a>
+            <a class="nav-link px-2" href="/leaderboard/">Leaderboard</a>
+        </div>
+    </nav>
+    <div id="page_content_container">
+        <div id="page_content_body">
+            <div class="container-fluid px-0" style="max-width:1138px;margin-top:6px;">
+                <div class="item-page-title-row mx-3">
+                    <div>
+                        <div class="item-page-title-copy">
+                            <h1 class="page_title" id="item-name">Loading item...</h1>
+                            <a class="item-page-external-link" id="item-roblox-link" href="#" target="_blank" rel="noopener noreferrer" aria-label="View on Roblox" title="View on Roblox">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h7v7h-2V6.4l-9.3 9.3-1.4-1.4L17.6 5H14V3zM5 5h6v2H7v10h10v-4h2v6H5V5z"/></svg>
+                            </a>
+                        </div>
+                        <div class="item-page-subtitle">Roblox Limited</div>
+                    </div>
+                    <div class="item-page-actions">
+                        <button class="item-page-action" id="item-trade-ads" type="button">Trade Ads</button>
+                        <button class="item-page-action" type="button" data-chart-tab-link="copies">Sales</button>
+                        <button class="item-page-action" type="button" data-chart-tab-link="value">Value Changes</button>
+                    </div>
+                </div>
+                <div class="item-page-action-status mx-3" id="item-action-status" aria-live="polite"></div>
+            </div>
+            <div class="container-fluid px-0" style="max-width:1138px;margin-top:12px;">
+                <div class="row bg-primary shadow mx-0 mx-sm-3">
+                    <div class="col-12 col-sm-6 col-md-5 col-lg-4 text-center">
+                        <div class="item-page-thumbnail-container">
+                            <img class="img-responsive img-fluid rounded shadow-sm" id="item-thumbnail" alt="">
+                            <div id="item-limited-badge" class="item_card_limited_icon_container svg_limited_icon" title="Limited"></div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-6 col-md-7 col-lg-8 col-xl-9 bg-primary px-2">
+                        <ul class="nav nav-tabs nav-fill nav-justified item-page-tabs">
+                            <li class="nav-item"><a class="nav-link rounded-0 active" href="#stats-pane-overview" data-item-tab="overview">Overview</a></li>
+                            <li class="nav-item"><a class="nav-link rounded-0" href="#stats-pane-valuation" data-item-tab="valuation">Valuation</a></li>
+                            <li class="nav-item"><a class="nav-link rounded-0" href="#stats-pane-more-info" data-item-tab="more-info">More Info</a></li>
+                        </ul>
+                        <div class="tab-content clearfix item-page-tab-content">
+                            <div class="tab-pane active" id="stats-pane-overview">
+                                <div class="item-page-stats" id="item-overview-stats"></div>
+                            </div>
+                            <div class="tab-pane" id="stats-pane-valuation">
+                                <div class="item-page-stats" id="item-valuation-stats"></div>
+                            </div>
+                            <div class="tab-pane" id="stats-pane-more-info">
+                                <div class="item-page-stats" id="item-more-info-stats"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="mx-0 mx-sm-3 mt-3 value-stats-grid" id="item-value-stats"></div>
+            <section class="item-page-section" id="item-charts">
+                <h2 class="section_header">Charts</h2>
+                <div class="item-chart-tabs" role="tablist" aria-label="Item charts">
+                    <button class="item-chart-tab active" type="button" data-chart-tab="history">History</button>
+                    <button class="item-chart-tab" type="button" data-chart-tab="value">Value</button>
+                    <button class="item-chart-tab" type="button" data-chart-tab="copies">Copies</button>
+                    <button class="item-chart-tab" type="button" data-chart-tab="ownership">Ownership</button>
+                    <button class="item-chart-tab" type="button" data-chart-tab="hoarding">Hoarding</button>
+                </div>
+                <div class="item-chart-panel" id="item-chart-panel" aria-live="polite">
+                    <div class="item-chart-empty" id="item-chart-message">Loading chart data...</div>
+                </div>
+            </section>
+            <section class="item-page-section" id="item-ownership">
+                <h2 class="section_header">Ownership</h2>
+                <div class="item-ownership-grid" id="item-ownership-stats"></div>
+            </section>
+            <section class="item-page-section" id="item-owner-lists">
+                <h2 class="section_header">Owner Lists</h2>
+                <div class="item-owner-list-empty">Owner-level inventory data is not included in the saved item API snapshot.</div>
+            </section>
+            <div class="container-fluid px-0 about-item-anchor-target mt-4" id="about-this-item" style="max-width:1138px;">
+                <div class="mx-sm-3 mt-2">
+                    <h2 class="section_header mb-2">About This Item</h2>
+                    <div class="about-item-card px-3 py-3">
+                        <div class="about-item-kicker mb-2">Overview</div>
+                        <p class="about-item-overview mb-0" id="item-overview"></p>
+                        <div class="about-item-divider"></div>
+                        <div class="about-item-kicker mb-2">Roblox Description</div>
+                        <div class="about-item-description" id="item-description"></div>
+                    </div>
+                </div>
+            </div>
+            <section class="item-identifier" aria-labelledby="item-identifier-title">
+                <div class="item-identifier-label" id="item-identifier-title">IDENTIFIER</div>
+                <button class="copy-id-button" id="item-copy-id" type="button" title="Copy Asset ID" aria-label="Copy Asset ID">
+                    <span class="about-item-fact-label">Asset ID:</span>
+                    <span class="about-item-fact-value" id="item-id-value"></span>
+                    <span class="copy-id-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M8 3h13v13H8zM3 8h3v2H5v9h9v-1h2v3H3z"/></svg></span>
+                </button>
+                <span class="copy-id-status" id="item-copy-status" aria-live="polite"></span>
+            </section>
+        </div>
+    </div>
+    <script src="/data/limited_items.js"></script>
+    <script src="/js/site_navigation.js?v=2"></script>
+    <script src="/js/site_search.js"></script>
+    <script src="/js/item_page.js?v=4"></script>
+</body>
+</html>

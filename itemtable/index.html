@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#242021">
+    <title>Limited Item Table | Rolimon's</title>
+    <link rel="stylesheet" href="https://www.rolimons.com/css/sitecombined2.css">
+    <style>
+        body {background:#24282d;}
+        #page_content_container {display:flex;justify-content:center;align-items:flex-start;width:100%;max-width:1822px;margin:0 auto;}
+        #page_content_body {width:100%;max-width:1280px;padding:24px 16px 40px;}
+        .itemtable-heading {display:flex;justify-content:space-between;align-items:flex-end;gap:1rem;flex-wrap:wrap;margin-bottom:1.2rem;}
+        .itemtable-heading h1 {margin:0;color:#e3e8ec;font-size:1.55rem;font-weight:500;}
+        .itemtable-heading p {margin:.3rem 0 0;color:#9da8b0;font-size:.88rem;}
+        .itemtable-freshness {color:#89959d;font-size:.8rem;}
+        .itemtable-toolbar {display:grid;grid-template-columns:minmax(220px,1fr) repeat(3,minmax(130px,auto));gap:.65rem;align-items:end;margin-bottom:.75rem;padding:12px;background:#2c3238;border:1px solid rgba(255,255,255,.06);border-radius:8px;}
+        .itemtable-control label {display:block;margin:0 0 4px;color:#aab5bc;font-size:.75rem;}
+        .itemtable-control input,.itemtable-control select {width:100%;height:36px;padding:0 10px;background:#22282d;color:#e3e8ec;border:1px solid #49535b;border-radius:5px;}
+        .itemtable-control input::placeholder {color:#849099;}
+        .itemtable-control input:focus,.itemtable-control select:focus {outline:0;border-color:#368ac0;box-shadow:0 0 0 2px rgba(54,138,192,.18);}
+        .itemtable-summary {margin:0 2px 8px;color:#9da8b0;font-size:.82rem;}
+        .itemtable-frame {overflow:auto;background:#2a3036;border:1px solid rgba(255,255,255,.07);border-radius:7px;box-shadow:0 3px 12px rgba(0,0,0,.18);}
+        .itemtable-table {width:100%;min-width:1080px;border-collapse:collapse;color:#d9e0e5;font-size:.83rem;}
+        .itemtable-table th {position:sticky;top:0;z-index:1;padding:10px 9px;background:#343b42;border-bottom:1px solid #1f252a;color:#aeb9c1;font-size:.75rem;font-weight:600;white-space:nowrap;text-align:right;}
+        .itemtable-table th:first-child,.itemtable-table td:first-child {text-align:left;}
+        .itemtable-table td {height:43px;padding:5px 9px;border-bottom:1px solid rgba(255,255,255,.055);text-align:right;white-space:nowrap;}
+        .itemtable-table tbody tr:nth-child(even) {background:rgba(255,255,255,.018);}
+        .itemtable-table tbody tr:hover {background:rgba(0,132,221,.09);}
+        .itemtable-sort-button {padding:0;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;white-space:nowrap;}
+        .itemtable-sort-button:hover {color:#eaf6ff;}
+        .itemtable-sort-mark {display:inline-block;width:12px;margin-left:4px;color:#6b91a8;font-size:.72rem;}
+        .itemtable-name-cell {display:flex;align-items:center;gap:9px;min-width:215px;max-width:320px;}
+        .itemtable-thumb {width:32px;height:32px;flex:0 0 32px;object-fit:contain;background:#252b30;border-radius:4px;}
+        .itemtable-item-link {overflow:hidden;color:#d9e0e5;text-overflow:ellipsis;white-space:nowrap;}
+        .itemtable-item-link:hover {color:#72c6ff;text-decoration:none;}
+        .itemtable-type {color:#9ba8b0;}
+        .itemtable-price {color:#b4e2c6;font-weight:600;}
+        .itemtable-empty {padding:30px!important;color:#aab5bc;text-align:center!important;}
+        .itemtable-footer {display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap;margin-top:.7rem;color:#aab5bc;font-size:.82rem;}
+        .itemtable-pagination {display:flex;align-items:center;gap:.35rem;}
+        .itemtable-pagination button {min-width:34px;height:32px;padding:0 .55rem;border:1px solid #46515a;border-radius:6px;background:#30373d;color:#d9e0e5;}
+        .itemtable-pagination button:hover:not(:disabled) {border-color:#168bd0;background:#0879bd;color:#fff;}
+        .itemtable-pagination button:disabled {opacity:.45;cursor:not-allowed;}
+        .itemtable-pagination input {width:54px;height:32px;border:1px solid #46515a;border-radius:6px;background:#22282d;color:#fff;text-align:center;}
+        @media(max-width:760px) {.itemtable-toolbar {grid-template-columns:repeat(2,minmax(0,1fr));} .itemtable-control:first-child {grid-column:1/-1;}}
+        @media(max-width:420px) {#page_content_body {padding:18px 9px 28px;} .itemtable-toolbar {padding:9px;gap:.5rem;} .itemtable-heading h1 {font-size:1.35rem;}}
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-md navbar-dark bg-primary px-3 item-page-nav">
+        <a class="navbar-brand" href="/">Rolimon's</a>
+        <div class="navbar-nav ml-auto flex-row">
+            <a class="nav-link px-2" href="/">Home</a>
+            <a class="nav-link px-2" href="/catalog/">Catalog</a>
+            <a class="nav-link px-2" href="/itemtable/">Item Table</a>
+        </div>
+    </nav>
+    <div id="page_content_container">
+        <main id="page_content_body">
+            <header class="itemtable-heading">
+                <div>
+                    <h1>Limited Item Table</h1>
+                    <p>Search and compare the limited items in the catalog.</p>
+                </div>
+                <div class="itemtable-freshness" id="itemtable-updated"></div>
+            </header>
+            <section class="itemtable-toolbar" aria-label="Table filters">
+                <div class="itemtable-control">
+                    <label for="itemtable-search">Search items</label>
+                    <input id="itemtable-search" type="search" placeholder="Name, creator, or item ID" autocomplete="off">
+                </div>
+                <div class="itemtable-control">
+                    <label for="itemtable-price-min">Minimum best price</label>
+                    <input id="itemtable-price-min" type="number" min="0" placeholder="No minimum">
+                </div>
+                <div class="itemtable-control">
+                    <label for="itemtable-price-max">Maximum best price</label>
+                    <input id="itemtable-price-max" type="number" min="0" placeholder="No maximum">
+                </div>
+                <div class="itemtable-control">
+                    <label for="itemtable-page-size">Rows per page</label>
+                    <select id="itemtable-page-size">
+                        <option value="25">25</option>
+                        <option value="50" selected>50</option>
+                        <option value="100">100</option>
+                        <option value="all">All</option>
+                    </select>
+                </div>
+            </section>
+            <p class="itemtable-summary" id="itemtable-summary" aria-live="polite">Loading items...</p>
+            <div class="itemtable-frame">
+                <table class="itemtable-table">
+                    <thead>
+                        <tr id="itemtable-head"></tr>
+                    </thead>
+                    <tbody id="itemtable-body"></tbody>
+                </table>
+            </div>
+            <footer class="itemtable-footer">
+                <span id="itemtable-page-summary"></span>
+                <nav class="itemtable-pagination" aria-label="Table pages" id="itemtable-pagination"></nav>
+            </footer>
+        </main>
+    </div>
+    <script src="/data/limited_items.js"></script>
+    <script src="/js/site_navigation.js?v=2"></script>
+    <script src="/js/site_search.js"></script>
+    <script src="/js/itemtable.js?v=1"></script>
+</body>
+</html>
