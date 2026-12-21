@@ -1,0 +1,17 @@
+=== cwd ===
+/workspaces/rollomons
+=== kill old server ===
+=== python snapshot test ===
+SNAP_ITEMS: 19
+FIRST: {"id": 199, "assetType": 8, "name": "Blizzaria: The Frozen", "description": "A darkseed from a cooler time blossoms into a fearsome fruit.", "genres": ["All"], "creatorType": "User", "creatorTargetId": 1, "creatorName": "Roblox", "offsaleDeadline": null, "itemRestrictions": ["Limited"], "itemType": "Asset", "saleCount": 7, "totalCopies": 7, "serialCount": 7, "favoriteCount": 0, "isForSale": false,
+=== start server background ===
+[1] 53540
+=== api.log ===
+nohup: ignoring input
+=== curl /data/limited_items.js ===
+status=200 bytes=17379
+window.HEXIUM_LIMITED_ITEM_SNAPSHOT = {"fetched_at": "2026-12-21T15:52:47.486418+00:00", "apis": {"hexium_limited_items": {"source": "/api/catalog", "search_total": 19, "total_fetched": 19, "total_available": 19, "items": [{"id": 199, "assetType": 8, "name": "Blizzaria: The Frozen", "description": "A darkseed from a cooler time blossoms into a fearsome fruit.", "genres": ["All"], "creatorType": "U
+=== curl /catalog/ ===
+status=200 bytes=18300
+=== thumbs count ===
+223

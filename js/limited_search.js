@@ -93,7 +93,7 @@
     image.height = 110;
     image.loading = "lazy";
     image.src = typeof item.thumbnailUrl === "string" &&
-      item.thumbnailUrl.startsWith("https://www.hexium.wtf/images/thumbnails/")
+      item.thumbnailUrl.(item.thumbnailUrl.startsWith("/static/thumbs/") || item.thumbnailUrl.startsWith("https://www.hexium.wtf/images/thumbnails/"))
       ? item.thumbnailUrl
       : "/img/transparent-square-110.png";
     imageContainer.appendChild(image);

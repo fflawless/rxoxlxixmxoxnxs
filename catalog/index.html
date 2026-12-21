@@ -1,194 +1,593 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#242021">
-    <title>Roblox Limiteds Catalog | Rolimon's</title>
-    <link rel="stylesheet" href="https://www.rolimons.com/css/sitecombined2.css">
-    <style>
-        #page_content_container {display:flex;justify-content:center;align-items:flex-start;max-width:1822px;margin:0 auto;width:100%;}
-        #page_content_body {width:100%;max-width:1138px;}
-        .catalog-page {padding:1rem 0 2rem;}
-        .catalog-page-title {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
-        .catalog-controls {padding:0 12px;}
-        .filter_control_grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;}
-        .filter_control_grid > div {min-width:0;}
-        .catalog-sort-wrap {position:relative;}
-        .catalog-sort-menu {position:absolute;top:100%;left:0;z-index:1100;display:none;width:100%;max-height:300px;overflow-y:auto;background:#30363c;border:1px solid #49515a;box-shadow:0 4px 8px rgba(0,0,0,.35);}
-        .catalog-sort-menu.show {display:block;}
-        .catalog-sort-option {display:block;width:100%;padding:.4rem .65rem;background:transparent;border:0;color:#ddd;text-align:left;}
-        .catalog-sort-option:hover:not(:disabled),.catalog-sort-option.active {background:#0084dd;color:#fff;}
-        .catalog-sort-option:disabled {color:#77818a;cursor:not-allowed;}
-        .catalog-search-box {width:100%;margin:1rem 0 .75rem;}
-        .catalog-search-box .form-control,.catalog-search-box .form-control:focus {background-color:#30363c;color:#eee;border:1px solid #49515a;box-shadow:0 0 0 .2rem rgba(73,81,90,.28);}
-        .catalog-search-box .form-control::placeholder {color:#aab2b8;opacity:1;}
-        .catalog-search-box .form-control:focus {border-color:#5a6670;outline:0;}
-        .catalog-filter-panel {display:none;width:100%;margin-bottom:.75rem;background:#30363c;color:#ddd;}
-        .catalog-filter-panel.show {display:block;}
-        .catalog-filter-panel-header {display:flex;justify-content:space-between;align-items:center;padding:.35rem .55rem;color:#adadad;font-size:.85rem;}
-        .catalog-filter-panel-content {display:flex;flex-wrap:wrap;padding:.35rem .5rem;}
-        .catalog-filter-panel-content .filter-button {min-width:56px;margin:4px 6px 4px 0;padding:4px 8px;font-size:.95em;}
-        .catalog-filter-panel-content .filter-button.active {background:#006bb5;border-color:#005b99;}
-        .catalog-filter-panel-content .filter-button:disabled {opacity:.48;cursor:not-allowed;}
-        .catalog-filter-note {margin:0;padding:0 .65rem .6rem;color:#aab2b8;font-size:.78rem;}
-        .catalog-range-pair {display:flex;flex-wrap:nowrap;gap:6px;margin:0 8px 8px;padding:4px 8px;background:#30363c;}
-        .catalog-range-pair label {display:block;margin:0 0 2px;color:#c3c9ce;font-size:.75rem;}
-        .catalog-range-input {width:99px;height:24px;padding:0;background:#eee;border:1px solid #777;border-radius:2px;color:#222;}
-        .catalog-range-input:disabled {opacity:.55;}
-        .catalog-results-count {margin:0 12px;color:#aab2b8;font-size:.85rem;}
-        .catalog-results-grid {display:flex;flex-wrap:wrap;align-items:flex-start;align-content:flex-start;justify-content:flex-start;column-gap:.8rem;row-gap:.65rem;min-height:613px;margin:0 12px;}
-        .catalog-item {display:block;flex:0 0 auto;width:calc(100%);}
-        @media(min-width:340px) {.catalog-item {width:calc(50% - .375rem);}}
-        @media(min-width:480px) {.catalog-results-grid {column-gap:.8rem;} .catalog-item {width:calc(33.333% - .534rem);}}
-        @media(min-width:650px) {.catalog-item {width:calc(25% - .6rem);}}
-        @media(min-width:840px) {.catalog-item {width:calc(20% - .64rem);}}
-        @media(min-width:1100px) {.catalog-results-grid {column-gap:1rem;} .catalog-item {width:calc(16.6667% - .834rem);}}
-        .catalog-item .gen_items_slider_card {height:100%;}
-        .catalog-item .gen_items_slider_card_container {height:100%;box-shadow:0 2px 7px rgba(0,0,0,.24);}
-        .catalog-item .gen_items_slider_main_image_container {display:flex;align-items:center;justify-content:center;height:108px!important;min-height:108px;}
-        .catalog-item .gen_items_slider_card_main_image {display:block;width:110px!important;height:110px!important;max-width:110px!important;max-height:110px!important;object-fit:contain;}
-        .catalog-item .gen_items_slider_info_section {padding:2px 6px 6px;}
-        .catalog-item .gen_items_slider_stat_row {min-height:24px;padding-top:2px;padding-bottom:2px;box-sizing:border-box;}
-        .catalog-empty-state {width:100%;padding:2rem;color:#aab2b8;text-align:center;background:#30363c;}
-        .catalog-pagination {display:flex;align-items:center;justify-content:flex-start;gap:.35rem;width:100%;padding:.5rem 12px;}
-        .catalog-pagination button {display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:34px;padding:.25rem .6rem;background:#343a40;border:1px solid #49515a;border-radius:8px;color:#ddd;transition:background-color .15s ease,border-color .15s ease,transform .15s ease;}
-        .catalog-pagination button:hover:not(:disabled) {background:#0084dd;border-color:#0084dd;color:#fff;transform:translateY(-1px);}
-        .catalog-pagination button.active {background:#202428;border-color:#171a1d;color:#fff;}
-        .catalog-pagination button:disabled {opacity:.45;cursor:not-allowed;}
-        .catalog-pagination-ellipsis {display:inline-flex;align-items:center;justify-content:center;width:24px;color:#ddd;}
-        .catalog-pagination-arrow svg {display:block;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
-        .catalog-page-picker {width:64px;height:34px;padding:0 .35rem;border:1px solid #0084dd;border-radius:8px;background:#202428;color:#fff;text-align:center;}
-        .catalog-results-count.sr-only {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
-        @media(min-width:600px) {.filter_control_grid {grid-template-columns:repeat(3,minmax(0,1fr));}}
-        @media(min-width:900px) {.filter_control_grid {grid-template-columns:repeat(6,minmax(0,1fr));}}
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta http-equiv="Content-Security-Policy" content="block-all-mixed-content">
+<meta name="msapplication-TileColor" content="#242021">
+<meta name="theme-color" content="#242021">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://www.rolimons.com/catalog">
+<title>Roblox Limiteds Catalog - Rolimon's</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="/css/sitecombined2.css">
+<style>
+html, body {
+  background-color: #30363C;
+  color: #dce3e8;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", sans-serif;
+  font-size: 15px;
+  -webkit-font-smoothing: antialiased;
+}
+
+#page_content_container{display:flex;justify-content:center;align-items:flex-start;max-width:1822px;margin:0 auto;width:100%;}
+#page_content_body{width:100%;max-width:1138px;}
+#left_gutter,#right_gutter{position:sticky;top:24px;margin-top:24px;z-index:1000;display:none;}
+@media(min-width:1475px){#left_gutter,#right_gutter{width:160px;display:block;}}
+@media(min-width:1755px){#left_gutter,#right_gutter{width:300px;}}
+@media(min-width:1795px){#left_gutter,#right_gutter{width:320px;}}
+@media(min-width:1827px){#left_gutter,#right_gutter{width:336px;}}
+
+/* exact Rolimons mix grid */
+.mix_container {display: flex; flex-wrap: wrap; align-items: flex-start; align-content: flex-start; justify-content: flex-start; column-gap: 0.75rem; row-gap: 0; text-align: initial; padding-top: 12px;}
+.mix_gap {display: none;}
+.mix_item {display: block; flex: 0 0 auto; width: calc(100%); margin-bottom: 14px;}
+.mix_item a:hover {text-decoration: none; color: white;}
+@media (min-width: 340px)  {.mix_container {column-gap: 0.75rem;} .mix_item {width: calc(100%/2 - (((2 - 1) * 0.75rem) / 2));}}
+@media (min-width: 480px)  {.mix_container {column-gap: 0.8rem;}  .mix_item {width: calc(100%/3 - (((3 - 1) * 0.8rem) / 3));}}
+@media (min-width: 650px)  {.mix_container {column-gap: 0.8rem;}  .mix_item {width: calc(100%/4 - (((4 - 1) * 0.8rem) / 4));}}
+@media (min-width: 840px)  {.mix_container {column-gap: 0.85rem;} .mix_item {width: calc(100%/5 - (((5 - 1) * 0.85rem) / 5));}}
+@media (min-width: 1100px) {.mix_container {column-gap: 1.0rem;}  .mix_item {width: calc(100%/6 - (((6 - 1) * 1.0rem) / 6));}}
+
+/* Rolimons catalog card — exact lighter slate background + gradient image strip */
+.mix_item .gen_items_slider_card {
+  height: 100%;
+  border-radius: 0 !important;
+  background-color: #363c42 !important;
+}
+.mix_item .gen_items_slider_card_container {
+  background-color: #363c42 !important;
+  margin: 3px 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  border-radius: 0 !important;
+  border: 1px solid rgba(255,255,255,0.05) !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5), 0 0 1px rgba(0, 0, 0, 0.4) !important;
+}
+.mix_item .gen_items_slider_title_container {
+  padding: 10px 12px 6px 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background-color: #363c42 !important;
+}
+.mix_item .gen_items_slider_title {
+  font-weight: 500;
+  color: #e2e6ea !important;
+  font-size: 0.95rem;
+}
+.mix_item .gen_items_slider_main_image_container {
+  position: relative;
+  height: 110px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-image: linear-gradient(#3a3f44, #494e51 50%, #3a3f44) !important;
+}
+.mix_item .gen_items_slider_card_main_image {
+  display: block;
+  width: 100px;
+  height: 100px;
+  max-width: 100px;
+  max-height: 100px;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  background-color: transparent !important;
+}
+.mix_item .gen_items_slider_info_section {
+  padding: 10px 12px 12px 12px;
+  background-color: #363c42 !important;
+}
+.mix_item .gen_items_slider_stat_row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  line-height: 1.65;
+}
+.mix_item .gen_items_slider_stat_header {
+  color: #7A8288 !important;
+  font-size: 0.82rem;
+  font-weight: 400;
+}
+.mix_item .gen_items_slider_stat_data {
+  color: #e7ecef !important;
+  font-size: 0.95rem;
+  font-weight: 400;
+  margin-left: 0.35em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* filter controls */
+.filter-pane-top-button {padding: 4px 4px 0px 4px; margin: 0px 1px 0px 1px; border-radius: 0 !important; box-shadow: none;}
+.search_box {width: 100%;}
+.filter-button {font-size: 0.95em; margin: 4px 6px 4px 0; padding: 4px 8px 4px 8px; min-width: 56px;}
+.filter-text-box {background-color: #eee; width: 99px; height: 24px; padding: 0px; border-radius: 2px;}
+.stat-textbox-title-small {font-size: 0.75em;}
+.form-control-sm {height: calc(1.3em + 0.5rem + 2px);}
+.filter_control_grid {display: grid; column-gap: 1rem; row-gap: 1rem; grid-template-columns: 1fr 1fr;}
+@media (min-width: 600px) { .filter_control_grid {grid-template-columns: 1fr 1fr 1fr;} }
+@media (min-width: 900px) { .filter_control_grid {grid-template-columns: 1fr 1fr 1fr 1fr 1fr 1fr;} }
+
+#asset-types-filters.collapse:not(.show),
+#demand-filters.collapse:not(.show),
+#trend-filters.collapse:not(.show),
+#categories-filters.collapse:not(.show),
+#range-filters.collapse:not(.show) {
+  display: none !important;
+}
+@media (min-width: 768px) {
+  .navbar-expand-md .navbar-collapse {
+    display: flex !important;
+    flex-basis: auto;
+  }
+}
+</style>
+<style>@media (max-width: 768px) {.navbar-nav .dropdown-menu {position: absolute;} .navbar-nav .nav-link {padding-left: 12px; padding-right: 12px;}}
+
+/* navbar flex behavior */
+@media (min-width: 768px) {.main-navbar-ul {flex: 1; margin: auto !important; display: flex; justify-content: space-evenly;}}
+
+/* menu */
+.navbar_menu_item_outer {text-align: center; min-width: 63px; max-width: 63px;}
+@media (min-width: 768px) {.navbar_menu_item_outer {min-width: 64px;}}
+@media (min-width: 860px) {.navbar_menu_item_outer {min-width: 72px;}}
+
+.navbar_dropdown_static {position: static;}
+@media (min-width: 768px) {.navbar_dropdown_static {position: relative;}}
+.navbar_menu_item_inner {padding-top: 6px; padding-bottom: 6px;}
+@media (min-width: 768px) {.navbar_menu_item_inner {padding-top: 7px; padding-bottom: 7px;}}
+
+.navbar_menu_item_title {white-space: nowrap; font-size: 10px; color: #aaa;}
+@media (min-width: 768px) {.navbar_menu_item_title {font-size: 12px; margin: auto 0;}}
+
+.site_navbar_menu_icon_svg {color: #fff; margin: 0 auto; width: 1.85em; height: 1.85em;}
+@media (min-width: 768px) {.site_navbar_menu_icon_svg {width: 2.25em; height: 2.25em;}}
+
+/* submenus */
+.navbar_item_title {font-size: 12px; color: #aaa; margin: auto 0 auto 8px;}
+@media (min-width: 767px) {.navbar_item_title {font-size: 12px; margin: auto 0 auto 8px;}}
+
+.dropdown-toggle::after {display: none;}
+
+.site_navbar_item {display: flex; white-space: nowrap; padding-top: 5px; padding-bottom: 5px;}
+@media (min-width: 768px) {.site_navbar_item {padding-top: 7px; padding-bottom: 7px;}}
+
+.site_navbar_icon_svg {color: #fff; width: 1.85em; height: 1.85em;}
+@media (min-width: 768px) {.site_navbar_icon_svg {width: 1.85em; height: 1.85em;}}
+
+/* make dropdowns open on hover */
+@media (min-width: 768px) {
+  .main-navbar-ul > .dropdown:hover > .dropdown-menu {display: block;}
+  .main-navbar-ul > .dropdown > .dropdown-toggle:active {pointer-events: none;}
+}
+
+#navbarSupportedContent .dropdown-menu {padding: 0; border-radius: 0; border: 0;}
+#navbarSupportedContent > div > div > div.dropdown-menu {z-index: 2000;}
+#navbarSupportedContent .dropdown-menu {margin-top: 0px;}
+
+.global_search_tab_icon_svg {width: 1.8em; height: 1.8em; margin: 0 auto;}
+.global_player_search_image{display:block;aspect-ratio:1/1;object-fit:contain;}
+.global_group_search_image{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:contain;background:#3a3f44;}
+
+.navbar_player_menu_pfp_img {border-radius: 33%; height: 28px; width: 28px;}
+@media (min-width: 768px) {.navbar_player_menu_pfp_img {height: 33.75px; width: 33.75px;}}
+
+</style>
+<style> /**
+ * Swiper 11.1.3
+ * Most modern mobile touch slider and framework with hardware accelerated transitions
+ * https://swiperjs.com
+ *
+ * Copyright 2014-2024 Vladimir Kharlampidi
+ *
+ * Released under the MIT License
+ *
+ * Released on: May 25, 2024
+ */
+@font-face {font-weight: 400;font-style: normal;}:root {--swiper-theme-color: #007aff;}:host {position: relative;display: block;margin-left: auto;margin-right: auto;z-index: 1;}.swiper {margin-left: auto;margin-right: auto;position: relative;overflow: hidden;list-style: none;padding: 0;z-index: 1;display: block;}.swiper-vertical > .swiper-wrapper {flex-direction: column;}.swiper-wrapper {position: relative;width: 100%;height: 100%;z-index: 1;display: flex;transition-property: transform;transition-timing-function: var(--swiper-wrapper-transition-timing-function, initial);box-sizing: content-box;}.swiper-android .swiper-slide, .swiper-ios .swiper-slide, .swiper-wrapper {transform: translate3d(0px, 0, 0);}.swiper-horizontal {touch-action: pan-y;}.swiper-vertical {touch-action: pan-x;}.swiper-slide {flex-shrink: 0;width: 100%;height: 100%;position: relative;transition-property: transform;display: block;}.swiper-slide-invisible-blank {visibility: hidden;}.swiper-autoheight, .swiper-autoheight .swiper-slide {height: auto;}.swiper-autoheight .swiper-wrapper {align-items: flex-start;transition-property: transform, height;}.swiper-backface-hidden .swiper-slide {transform: translateZ(0);-webkit-backface-visibility: hidden;backface-visibility: hidden;}.swiper-css-mode > .swiper-wrapper {overflow: auto;scrollbar-width: none;-ms-overflow-style: none;}.swiper-css-mode > .swiper-wrapper::-webkit-scrollbar {display: none;}.swiper-css-mode > .swiper-wrapper > .swiper-slide {scroll-snap-align: start start;}.swiper-css-mode.swiper-horizontal > .swiper-wrapper {scroll-snap-type: x mandatory;}.swiper-css-mode.swiper-vertical > .swiper-wrapper {scroll-snap-type: y mandatory;}.swiper-css-mode.swiper-free-mode > .swiper-wrapper {scroll-snap-type: none;}.swiper-css-mode.swiper-free-mode > .swiper-wrapper > .swiper-slide {scroll-snap-align: none;}.swiper-css-mode.swiper-centered > .swiper-wrapper::before {content: '';flex-shrink: 0;order: 9999;}.swiper-css-mode.swiper-centered > .swiper-wrapper > .swiper-slide {scroll-snap-align: center center;scroll-snap-stop: always;}.swiper-css-mode.swiper-centered.swiper-horizontal > .swiper-wrapper > .swiper-slide:first-child {margin-inline-start: var(--swiper-centered-offset-before);}.swiper-css-mode.swiper-centered.swiper-horizontal > .swiper-wrapper::before {height: 100%;min-height: 1px;width: var(--swiper-centered-offset-after);}.swiper-css-mode.swiper-centered.swiper-vertical > .swiper-wrapper > .swiper-slide:first-child {margin-block-start: var(--swiper-centered-offset-before);}.swiper-css-mode.swiper-centered.swiper-vertical > .swiper-wrapper::before {width: 100%;min-width: 1px;height: var(--swiper-centered-offset-after);}.swiper-lazy-preloader {width: 42px;height: 42px;position: absolute;left: 50%;top: 50%;margin-left: -21px;margin-top: -21px;z-index: 10;transform-origin: 50%;box-sizing: border-box;border: 4px solid var(--swiper-preloader-color, var(--swiper-theme-color));border-radius: 50%;border-top-color: transparent;}.swiper:not(.swiper-watch-progress) .swiper-lazy-preloader, .swiper-watch-progress .swiper-slide-visible .swiper-lazy-preloader {animation: swiper-preloader-spin 1s infinite linear;}.swiper-lazy-preloader-white {--swiper-preloader-color: #fff;}.swiper-lazy-preloader-black {--swiper-preloader-color: #000;}@keyframes swiper-preloader-spin {0% {transform: rotate(0deg);}100% {transform: rotate(360deg);}}:root {--swiper-navigation-size: 36px;}.swiper-button-prev, .swiper-button-next {position: absolute;top: var(--swiper-navigation-top-offset, 50%);width: var(--swiper-navigation-size);height: var(--swiper-navigation-size);margin-top: calc(0px - (var(--swiper-navigation-size) / 2));z-index: 10;cursor: pointer;display: flex;align-items: center;justify-content: center;color: var(--swiper-navigation-color, var(--swiper-theme-color));}.swiper-button-prev.swiper-button-disabled, .swiper-button-next.swiper-button-disabled {opacity: 0;cursor: auto;pointer-events: none;}.swiper-button-prev.swiper-button-hidden, .swiper-button-next.swiper-button-hidden {opacity: 0;cursor: auto;pointer-events: none;}.swiper-navigation-disabled .swiper-button-prev, .swiper-navigation-disabled .swiper-button-next {display: none !important;}.swiper-button-prev svg, .swiper-button-next svg {width: 100%;height: 100%;object-fit: contain;transform-origin: center;}.swiper-rtl .swiper-button-prev svg, .swiper-rtl .swiper-button-next svg {transform: rotate(180deg);}.swiper-button-prev, .swiper-rtl .swiper-button-next {left: var(--swiper-navigation-sides-offset, 8px);right: auto;}.swiper-button-next, .swiper-rtl .swiper-button-prev {right: var(--swiper-navigation-sides-offset, 8px);left: auto;}.swiper-button-lock {display: none;}.swiper-button-prev {background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' aria-hidden='true' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%230084dd'/%3E%3Cpath fill='%23fff' d='M30.3 16L15 32l15.3 16V37.4H49V27.1H30.3z'/%3E%3C/svg%3E");}.swiper-button-next {background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' aria-hidden='true' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%230084dd'/%3E%3Cpath fill='%23fff' d='M33.7 16L49 32 33.7 48V37.4H15V27.1h18.7z'/%3E%3C/svg%3E");}.swiper-button-prev:after, .swiper-button-next:after {font-family: swiper-icons;font-size: var(--swiper-navigation-size);text-transform: none !important;letter-spacing: 0;font-variant: initial;line-height: 1;}.swiper-button-prev:after, .swiper-rtl .swiper-button-next:after {}.swiper-button-prev:hover, .swiper-button-next:hover {transform: scale(1.12);}.swiper-button-next, .swiper-rtl .swiper-button-prev {right: var(--swiper-navigation-sides-offset, 8px);left: auto;}.swiper-button-next:after, .swiper-rtl .swiper-button-prev:after {}</style>
+<style id="site-footer-pin">
+html, body { min-height: 100vh; }
+body { display: flex; flex-direction: column; }
+body > nav, body > .navbar { flex-shrink: 0; }
+body > #page_content_container,
+body > #page_content_body,
+body > main,
+body > .container-fluid { flex: 1 0 auto; }
+footer[data-site-footer="1"],
+footer.footer {
+  margin-top: auto;
+  flex-shrink: 0;
+  background: #232527;
+  color: #9aa6af;
+  font-size: 0.85rem;
+  border-top: 1px solid rgba(122,130,136,0.18);
+}
+.footer-copyright-row, .footer-copyright {
+  color: #9aa6af;
+  font-size: 0.85rem;
+  padding: 6px 0;
+}
+footer[data-site-footer="1"] a { color: #89b7d4; }
+footer[data-site-footer="1"] a:hover { color: #b6d8ec; }
+</style>
+<style id="footer-copyright-tweak">
+.footer_disclaimers, .footer_disclaimer {
+  padding-bottom: 12px !important;
+}
+.footer_disclaimers > div,
+.footer_disclaimer > div,
+.footer_disclaimers p,
+.footer_disclaimer p {
+  margin-top: 4px !important;
+  margin-bottom: 0 !important;
+  line-height: 1.35 !important;
+}
+.footer_copyright, .footer-copyright,
+.footer_disclaimers .text-center:last-child,
+.footer_disclaimer .text-center:last-child {
+  font-size: 0.72rem !important;
+  color: #8b949c !important;
+  letter-spacing: 0.01em;
+  transform: translateY(-6px);
+  display: block;
+}
+</style>
+<style>.sitefooter-info-section-grid {display: grid; column-gap: 2.5rem; row-gap: 0.5rem; margin-left: 3rem; margin-right: 3rem; padding-top: 24px;}
+@media (min-width: 540px) {.sitefooter-info-section-grid {grid-template-columns: 2.5fr 0.75fr 0.75fr;}}
+.sitefooter-about-title {color: #0084dd; font-weight: 700; font-size: 1.8em; height: 40px;}
+.sitefooter-links-title {color: #6a94b5; font-weight: 600; font-size: 1.25em; line-height: 2.5em; height: 40px;}
+.sitefooter-links-link {color: #ddd; display: block; font-weight: 600; font-size: 0.95em; white-space: nowrap; line-height: 2em; height: 34px;}
+.sitefooter-info-link-social {margin-left: 0.25rem;}
+
+</style>
+
+
+<style id="rm-exact-card-style">
+/* Gotham SSm — same webfont Rolimons uses */
+@font-face {
+  font-family: "GothamSSm";
+  src: url("https://www.chronorev.com/fonts/GothamSSmBook.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "GothamSSm";
+  src: url("https://www.chronorev.com/fonts/GothamSSmMedium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "GothamSSm";
+  src: url("https://www.chronorev.com/fonts/GothamSSmBold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* page background */
+html, body {
+  background-color: #272B30 !important;
+  font-family: "GothamSSm", "Gotham SSm A", "Gotham SSm B", Helvetica, Arial, sans-serif !important;
+}
+
+/* 6 equal cards filling full width; height now fits content */
+.mix_container {
+  display: grid !important;
+  grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  column-gap: 0.85rem !important;
+  row-gap: 14px !important;
+  align-items: start !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+@media (max-width: 1199px) { .mix_container { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; } }
+@media (max-width: 899px)  { .mix_container { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; } }
+@media (max-width: 699px)  { .mix_container { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }
+@media (max-width: 499px)  { .mix_container { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+
+.mix_item {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  flex: none !important;
+  margin-bottom: 0 !important;
+  height: auto !important;
+}
+
+.mix_item .gen_items_slider_card {
+  width: 100% !important;
+  height: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  border-radius: 0 !important;
+  background-color: #30363C !important;
+}
+.mix_item .gen_items_slider_card_container {
+  width: 100% !important;
+  height: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  background-color: #30363C !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  border-radius: 0 !important;
+  border: 1px solid #1e2226 !important;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.55) !important;
+  box-sizing: border-box !important;
+}
+
+/* title bar */
+.mix_item .gen_items_slider_title_container {
+  height: 31px !important;
+  min-height: 31px !important;
+  padding: 7px 10px 4px 10px !important;
+  background-color: #30363C !important;
+  border-bottom: 1px solid #1e2226 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  align-items: center !important;
+}
+.mix_item .gen_items_slider_title {
+  display: block !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  font-weight: 500 !important;
+  color: #e5e9ec !important;
+  font-size: 0.94rem !important;
+  line-height: 1.2 !important;
+  text-decoration: none !important;
+}
+.mix_item .gen_items_slider_title:hover { color: #fff !important; }
+
+/* image box */
+.mix_item .gen_items_slider_main_image_container {
+  position: relative !important;
+  height: 112px !important;
+  min-height: 112px !important;
+  flex: 0 0 112px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: linear-gradient(180deg, #383d42 0%, #484e54 50%, #383d42 100%) !important;
+  border-bottom: 1px solid #1e2226 !important;
+  box-sizing: border-box !important;
+}
+.mix_item .gen_items_slider_card_main_image {
+  display: block !important;
+  width: 98px !important;
+  height: 98px !important;
+  max-width: 98px !important;
+  max-height: 98px !important;
+  aspect-ratio: 1 / 1 !important;
+  object-fit: contain !important;
+}
+
+/* stats block — auto height, no dead space */
+.mix_item .gen_items_slider_info_section {
+  flex: 0 0 auto !important;
+  background-color: #30363C !important;
+  padding: 6px 10px 8px 10px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+  gap: 2px !important;
+  box-sizing: border-box !important;
+}
+.mix_item .gen_items_slider_stat_row {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  line-height: 1.3 !important;
+  text-decoration: none !important;
+}
+.mix_item .gen_items_slider_stat_header {
+  color: #7e858c !important;
+  font-size: 0.78rem !important;
+  font-weight: 400 !important;
+}
+.mix_item .gen_items_slider_stat_data {
+  color: #e5e9ec !important;
+  font-size: 0.88rem !important;
+  font-weight: 400 !important;
+  margin-left: 0.35em !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+/* black hover tooltip bubble */
+.tooltip { z-index: 3000 !important; }
+.tooltip-inner {
+  background-color: #000 !important;
+  color: #fff !important;
+  font-size: 0.85rem !important;
+  border-radius: 0.25rem !important;
+  padding: 0.25rem 0.5rem !important;
+  max-width: 240px !important;
+  text-align: center !important;
+}
+.tooltip.show { opacity: 0.95 !important; }
+.tooltip .arrow::before {
+  border-top-color: #000 !important;
+  border-bottom-color: #000 !important;
+}
+</style>
 </head>
 <body>
-    <nav class="navbar navbar-expand-md navbar-dark bg-primary px-3 item-page-nav">
-        <a class="navbar-brand" href="/">Rolimon's</a>
-        <div class="navbar-nav ml-auto flex-row">
-            <a class="nav-link px-2" href="/">Home</a>
-            <a class="nav-link px-2" href="/catalog/">Catalog</a>
+
+<nav class="navbar navbar-expand-md navbar-dark bg-primary px-2"><a class="navbar-brand d-block d-md-none ml-2" href="/" data-toggle="tooltip" data-placement="bottom" title="Rolimon's" aria-label="Rolimon's"><div style="width: 28px;"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1094 1466.2"><path fill="#0084dd" d="M1094 521.6 0 0v469.5l141-67.4 250 119.2L0 707.8v369.7l815.6 388.7L315 893l779-371.4z"/></svg></div></a><button class="navbar-toggler mr-1 my-1" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button><div class="collapse navbar-collapse" id="navbarSupportedContent" style="max-width: 1200px; margin:auto;"><div class="navbar-nav main-navbar-ul d-flex flex-wrap" style="flex-direction: row;"><div class="nav-item navbar_menu_item_outer align-self-center d-none d-md-block"><a class="navbar-brand p-0" href="/" data-toggle="tooltip" data-placement="bottom" title="Rolimon's" aria-label="Rolimon's"><div style="width: 33px;"> <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1094 1466.2"><path fill="#0084dd" d="M1094 521.6 0 0v469.5l141-67.4 250 119.2L0 707.8v369.7l815.6 388.7L315 893l779-371.4z"/></svg></div></a></div><div class="nav-item navbar_menu_item_outer dropdown"><div class="nav-link dropdown-toggle navbar_menu_item_inner" id="navbarTradingDropdown" data-toggle="dropdown" role="navigation" aria-haspopup="true" aria-expanded="false"><div class="site_navbar_menu_icon_svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" xml:space="preserve" fill-rule="evenodd" clip-rule="evenodd" stroke-linejoin="round" stroke-miterlimit="2"><path d="m23.72 8.1-5.2-5.21v3.9H9.4v2.6h9.12v3.91M5.48 10.7l-5.2 5.2 5.2 5.21v-3.9h9.12v-2.6H5.48V10.7Z" fill-rule="nonzero" fill="currentColor"/></svg></div><div class="navbar_menu_item_title">Trading</div></div><div class="dropdown-menu" aria-labelledby="navbarTradingDropdown"><a class="nav-link site_navbar_item" href="/trades"><span class="site_navbar_icon_svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" transform="rotate(360)"><path d="m10.4 3 1.9-1.8 6.3 6.3-1.8 1.9a2.7 2.7 0 0 0-3.4.3l-.8.8c-.9 1-1 2.3-.3 3.4l-1.9 1.8L8 13.3l-2.8 2.8c-.4.4-3.3 2.7-3.8 2.3s1.9-3.4 2.3-3.8l2.8-2.8-2.4-2.4 1.8-1.9c1 .7 2.5.6 3.4-.3l.8-.8c1-.9 1-2.3.3-3.4z" fill="currentColor"/></svg></span><span class="navbar_item_title">Trade Ads</span></a><a class="nav-link site_navbar_item" href="/valuechanges"><span class="site_navbar_icon_svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" transform="rotate(360)"><path d="m19 8-4 4h3a6 6 0 0 1-6 6 5.9 5.9 0 0 1-2.8-.7l-1.5 1.5A8 8 0 0 0 12 20a8 8 0 0 0 8-8h3M6 12a6 6 0 0 1 6-6c1 0 2 .3 2.8.7l1.5-1.5A8 8 0 0 0 12 4a8 8 0 0 0-8 8H1l4 4 4-4" fill="currentColor"/></svg></span><span class="navbar_item_title">Value Changes</span></a><a class="nav-link site_navbar_item" href="/tradecalculator"><span class="site_navbar_icon_svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" transform="rotate(360)"><path d="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm0 2v4h10V4H7zm0 6v2h2v-2H7zm4 0v2h2v-2h-2zm4 0v2h2v-2h-2zm-8 4v2h2v-2H7zm4 0v2h2v-2h-2zm4 0v2h2v-2h-2zm-8 4v2h2v-2H7zm4 0v2h2v-2h-2zm4 0v2h2v-2h-2z" fill="currentColor"/></svg></span><span class="navbar_item_title">Trade Calculator</span></a><a class="nav-link site_navbar_item" href="/projecteditems"><span class="site_navbar_icon_svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" transform="rotate(360)"><path d="M464 720a48 48 0 1 0 96 0 48 48 0 1 0-96 0zm16-304v184c0 4 4 8 8 8h48c4 0 8-4 8-8V416c0-4-4-8-8-8h-48c-4 0-8 4-8 8zm476 440L540 136c-6-11-17-16-28-16s-22 5-28 16L68 856c-12 21 3 48 28 48h832c25 0 40-27 28-48zm-784-28 340-588 340 588H172z" fill="currentColor"/></svg></span><span class="navbar_item_title">Projected Items</span></a><a class="nav-link site_navbar_item" href="/luckycat"><span class="site_navbar_icon_svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 93 100"><path d="M2.8 58 2 73.7a12.5 12.5 0 0 0 11.9 13h.5A12.5 12.5 0 0 0 27 74.3v-1L25.8 58m62.3-29c-6.4-56.4-26-13.2-26-13.2H38.5c-22.8-42-24.2 16.5-24.2 16.5V35h5.2c19.8-.6 9.7 20.8 9.7 20.8l1.2 9.9c7 9.7 38.8 6.6 47.5 2.5C99 58.8 88 31.5 88.1 29zm-56.7 5.4a2.2 2.2 0 0 1-1.6 0l-.6-.2.3-.2c13.1-6.4 17.2 6.3 17.2 6.3a2.2 2.2 0 0 1-2-1.1c-1.3-2.5-5.3-8-13.3-4.8zm26.7 21.3c-6.6 9.6-11.9 1.7-12.9 0-2.7.5-6.4-.2-11.4-3.7l.6-.1a2.2 2.2 0 0 1 1.7.2c2.5 1.5 10.2 5.6 14-1.4a2.5 2.5 0 0 1 .5-.7c-6.3-4.6-3.1-4.4-3.1-4.4h8.1c3.2 0-1.2 3.1-3.2 4.4a2.1 2.1 0 0 1 .4.6c3.8 7 11.5 3 14 1.5a2.1 2.1 0 0 1 1.7-.3l.5.2c-4.6 3.3-8.2 4.1-10.9 3.7zm14.5-21.3a2.2 2.2 0 0 1-1.6 0c-8-3.1-12 2.3-13.4 4.8a2.2 2.2 0 0 1-1.9 1.2s4-12.8 17.2-6.3l.2.1z" fill="currentColor"/><path d="m84.8 70.2 1.4 6.2a1.2 1.2 0 0 1-.7 1.4c-4.8 2.1-27.5 11-53.6 2.6a1.3 1.3 0 0 1-.8-1.4l1-6.1a1.2 1.2 0 0 1 1.4-1 .9.9 0 0 1 .2 0c5 1.7 23.1 6.8 49.5-2.7a1.2 1.2 0 0 1 1.6.8.8.8 0 0 1 0 .2z" fill="currentColor"/><path fill="currentColor" d="m60.8 94.2-8-10.3-1.2 2.5-.4.7-.6 1.3h1.7l1.8 2.4h-4.6l-1.7 3.1-.1.3 6 7.7-2.1-8 9.2.3zM21.7 38H6.9C3 38 0 41.4 0 45.6a7.5 7.5 0 0 0 5.6 7.5v-6.7h1.2v6.8h7.1v-6.8H15v6.8h7v-6.8h1.2V53a7.5 7.5 0 0 0 5.3-7.4c0-4.2-3-7.6-6.8-7.6z"/></svg></span><span class="navbar_item_title">Lucky Cat</span></a></div></div><div class="nav-item navbar_menu_item_outer dropdown"><div class="nav-link dropdown-toggle navbar_menu_item_inner" id="navbarCatalogDropdown" data-toggle="dropdown" role="navigation" aria-haspopup="true" aria-expanded="false"><div class="site_navbar_menu_icon_svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12" xml:space="preserve" fill-rule="evenodd" clip-rule="evenodd" stroke-linejoin="round" stroke-miterlimit="2"><path d="M4.4 3.9c0-1 .7-1.7 1.6-1.7.9 0 1.6.8 1.6 1.7H4.4Zm-1 0c0-1.5 1.1-2.7 2.6-2.7s2.7 1.2 2.7 2.7h1.6a.5.5 0 0 1 .5.5l-.4 5c0 .8-.8 1.4-1.6 1.4H3.2c-.8 0-1.5-.6-1.6-1.4l-.4-5c0-.3.2-.5.5-.5h1.6Z" fill="currentColor"/></svg></div><div class="navbar_menu_item_title">Catalog</div></div><div class="dropdown-menu" aria-labelledby="navbarCatalogDropdown"><a class="nav-link site_navbar_item" href="/catalog"><span class="site_navbar_icon_svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 62 62" xml:space="preserve" fill-rule="evenodd" clip-rule="evenodd" stroke-linejoin="round" stroke-miterlimit="2"><path d="M4 19.8c3.6-2.9 8.8.6 8.3 5l-2-.5s-.8-2-2.1-2.8c-.7-.5-1.6-.5-2.6.3-3 2.4.6 5.7 3.4 9.1l5.6 7.2 10 12.6 4.2 6.6L23 52 13 39.3 2.8 26.4A5 5 0 0 1 4 19.8Zm43.4 9.3-1.6-1c-3.7-1.7-8-3.4-12.6-4.9l-.8-.2A106.4 106.4 0 0 0 19.5 19l-.8-.2a5.9 5.9 0 0 0-2-.2c-.4 0-.4.2-.4.2l-.9 2.7s2 2.5 15 7c13.2 4.4 16.2 3.6 16.2 3.6l1-2.7s.2-.1-.3-.5Zm-13.8-8.7a205 205 0 0 1 10.1 3.7l3.3-9.8c1-3-9.4-6.4-9.4-6.4S27.2 4.2 26 7.2L22.8 17l10.7 3.3Zm9 25.4S37 55.2 32.5 56c0 0-1.1.5-3.8-7.7-2.6-8.2-1.4-8.5-1.4-8.5 4.2-1.9 14.3 2.6 14.3 2.6l2.8-1s5.6-9.4 10-10.3c0 0 1.2-.5 3.8 7.7s1.4 8.5 1.4 8.5c-4.2 1.9-14.2-2.5-14.2-2.5l-2.8.9Z" fill="currentColor" fill-rule="nonzero"/></svg></span><span class="navbar_item_title">Roblox Limiteds</span></a><a class="nav-link site_navbar_item" href="/itemtable"><span class="site_navbar_icon_svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" transform="rotate(360)"><path d="M4 21h15.9a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2zm0-2v-5h4v5H4zM14 7v5h-4V7h4zM8 7v5H4V7h4zm2 12v-5h4v5h-4zm6 0v-5h3.9v5H16zm3.9-7H16V7h3.9v5z" fill="currentColor"/></svg></span><span class="navbar_item_title">Roblox Limiteds Table</span></a><a class="nav-link site_navbar_item" href="/marketactivity"><span class="site_navbar_icon_svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 799 658" transform="rotate(360)"><path d="M696 490h81c24 0 28 14 11 30L670 639c-10 11-29 11-40 0L511 520c-16-16-12-30 12-30h81V196c-4-41-38-72-80-72-43 0-78 33-80 75v296c-3 62-40 117-92 145-24 12-50 18-79 18s-54-6-78-18c-53-28-91-83-93-146V204H22c-24 0-29-13-12-29L128 56c11-11 30-11 40 0l119 119c17 16 12 29-12 29h-80v291c2 42 35 76 78 76s79-36 79-79V199c3-63 39-116 92-144a178 178 0 0 1 160 0c51 27 87 79 92 140v295z" fill="currentColor"/></svg></span><span class="navbar_item_title">Market Activity</span></a></div></div><div class="nav-item navbar_menu_item_outer dropdown"><div class="nav-link dropdown-toggle navbar_menu_item_inner" id="navbarPlayersDropdown" data-toggle="dropdown" role="navigation" aria-haspopup="true" aria-expanded="false"><div class="site_navbar_menu_icon_svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" xml:space="preserve" fill-rule="evenodd" clip-rule="evenodd" stroke-linejoin="round" stroke-miterlimit="2"><path d="M16.76 12.87c1.5 1.01 2.93 2.23 2.93 4.06v4.15h3.64v-4.15c0-2.38-3.56-3.63-6.57-4.06Z" fill="currentColor"/><circle cx="9" cy="8" r="4" transform="translate(-.31 -1.44) scale(1.09003)" fill="currentColor"/><path d="M15.41 11.64a4.36 4.36 0 1 0-1.45-8.46 6.54 6.54 0 0 1 0 8.2c.46.15.94.26 1.45.26ZM9.5 12.78c-2.91 0-8.83 1.25-8.83 4.15v4.15h17.65v-4.15c0-2.9-5.91-4.15-8.82-4.15Z" fill="currentColor"/></svg></div><div class="navbar_menu_item_title">Players</div></div><div class="dropdown-menu" aria-labelledby="navbarPlayersDropdown"><a class="nav-link site_navbar_item" href="/players"><span class="site_navbar_icon_svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" xml:space="preserve" fill-rule="evenodd" clip-rule="evenodd" stroke-linejoin="round" stroke-miterlimit="2"><path d="M16.76 12.87c1.5 1.01 2.93 2.23 2.93 4.06v4.15h3.64v-4.15c0-2.38-3.56-3.63-6.57-4.06Z" fill="currentColor"/><circle cx="9" cy="8" r="4" transform="translate(-.31 -1.44) scale(1.09003)" fill="currentColor"/><path d="M15.41 11.64a4.36 4.36 0 1 0-1.45-8.46 6.54 6.54 0 0 1 0 8.2c.46.15.94.26 1.45.26ZM9.5 12.78c-2.91 0-8.83 1.25-8.83 4.15v4.15h17.65v-4.15c0-2.9-5.91-4.15-8.82-4.15Z" fill="currentColor"/></svg></span><span class="navbar_item_title">Player Lookup</span></a><a class="nav-link site_navbar_item" href="/leaderboard"><span class="site_navbar_icon_svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" transform="rotate(360)"><path d="M2 2v9c0 1 1 2 2 2h2.2c.4 2 1.7 3.7 4.8 4v2.1c-2.2.2-3 1.3-3 2.6v.3h8v-.3c0-1.3-.8-2.4-3-2.6V17c3.1-.3 4.4-2 4.8-4H20c1 0 2-1 2-2V2h-4c-.9 0-2 1-2 2H8c0-1-1.1-2-2-2H2zm2 2h2v7H4V4zm14 0h2v7h-2V4zM8 6h8v5.5c0 1.93-.58 3.5-4 3.5s-4-1.57-4-3.5V6z" fill="currentColor"/></svg></span><span class="navbar_item_title">Leaderboard</span></a><a class="nav-link site_navbar_item" href="/badges"><span class="site_navbar_icon_svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 0 90 100"><path d="M68.8 0H6.4A6.4 6.4 0 0 0 0 6.4v55.7a6.5 6.5 0 0 0 2.7 5.3l31.1 22.3a6.4 6.4 0 0 0 7.6 0l31.3-23a6.4 6.4 0 0 0 2.6-5.2v-55A6.4 6.4 0 0 0 68.8 0zM48.5 72.8 15.5 57V42l15.8-7.5-10.1-4.9-5.7 2.8v-19l44.3 21-31.6 15.1z" fill="currentColor"/></svg></span><span class="navbar_item_title">RoliBadges</span></a></div></div><div class="nav-item navbar_menu_item_outer"><a class="nav-link navbar_menu_item_inner" href="/deals"><div class="site_navbar_menu_icon_svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" xml:space="preserve" fill-rule="evenodd" clip-rule="evenodd" stroke-linejoin="round" stroke-miterlimit="2"><path d="M5.1 8.81c.87 0 1.59-.72 1.59-1.6 0-.87-.72-1.58-1.6-1.58-.87 0-1.59.71-1.59 1.59 0 .87.72 1.6 1.6 1.6Zm12.65 2.74a2.12 2.12 0 0 1 0 3.01l-5.31 5.32a2.12 2.12 0 0 1-1.5.62 2.12 2.12 0 0 1-1.5-.62L2 12.44a2.12 2.12 0 0 1-.63-1.5V5.63c0-1.17.96-2.13 2.13-2.13H8.8a2.12 2.12 0 0 1 1.5.62l7.44 7.43Zm-4.12-6.24 1.07-1.06 7.3 7.3a2.12 2.12 0 0 1 0 3.01l-5.71 5.72-1.06-1.06 6.07-6.16-7.67-7.75Z" fill-rule="nonzero" fill="currentColor"/></svg></div><div class="navbar_menu_item_title">Deals</div></a></div><div class="nav-item navbar_menu_item_outer" style="cursor: pointer;"><div class="nav-link navbar_menu_item_inner" onclick="show_global_search_modal();"><div class="site_navbar_menu_icon_svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" transform="rotate(360)"><path d="M464 428 340 304a160 160 0 0 0 31-95 162 162 0 1 0-162 162 160 160 0 0 0 95-31l124 124zM209 320a110 110 0 1 1 111-111 111 111 0 0 1-111 111z" fill="currentColor"/></svg></div><div class="navbar_menu_item_title">Search</div></div></div><div class="nav-item navbar_menu_item_outer dropdown navbar_dropdown_static" style="max-width: 72px;"><div class="nav-link dropdown-toggle navbar_menu_item_inner" id="navbarPlayerDropdown" data-toggle="dropdown" role="navigation" aria-haspopup="true" aria-expanded="false"><div class="site_navbar_menu_icon_svg" id="navbar_player_menu_pfp"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" transform="rotate(360)"><path d="M12 4a4 4 0 0 1 4 4 4 4 0 0 1-4 4 4 4 0 0 1-4-4 4 4 0 0 1 4-4m0 10c4.4 0 8 1.8 8 4v2H4v-2c0-2.2 3.6-4 8-4z" fill="currentColor"/></svg></div><div class="navbar_menu_item_title text-truncate" id="navbar_player_menu_player_name">Account</div></div><div class="dropdown-menu dropdown-menu-md-right" aria-labelledby="navbarPlayerDropdown"><a class="nav-link site_navbar_item" id="navbar_player_menu_verify" href="/verify"><span class="site_navbar_icon_svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" transform="rotate(360)"><path d="M512 64a448 448 0 1 0 0 896 448 448 0 0 0 0-896zm194 302L495 658a32 32 0 0 1-52 0L319 485c-4-5 0-13 6-13h47c10 0 20 5 26 13l71 99 157-218c6-8 16-13 26-13h47c7 0 10 7 7 13z" fill="currentColor"/></svg></span><span class="navbar_item_title">Verify Your Account</span></a><a class="nav-link site_navbar_item d-none" id="navbar_player_menu_profile" href="#"><span class="site_navbar_icon_svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" transform="rotate(360)"><path d="M12 4a4 4 0 0 1 4 4 4 4 0 0 1-4 4 4 4 0 0 1-4-4 4 4 0 0 1 4-4m0 10c4.4 0 8 1.8 8 4v2H4v-2c0-2.2 3.6-4 8-4z" fill="currentColor"/></svg></span><span class="navbar_item_title">My Profile</span></a><a class="nav-link site_navbar_item d-none" id="navbar_player_menu_create_trade_ad" href="#"><span class="site_navbar_icon_svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" transform="rotate(360)"><path d="m10.4 3 1.9-1.8 6.3 6.3-1.8 1.9a2.7 2.7 0 0 0-3.4.3l-.8.8c-.9 1-1 2.3-.3 3.4l-1.9 1.8L8 13.3l-2.8 2.8c-.4.4-3.3 2.7-3.8 2.3s1.9-3.4 2.3-3.8l2.8-2.8-2.4-2.4 1.8-1.9c1 .7 2.5.6 3.4-.3l.8-.8c1-.9 1-2.3.3-3.4z" fill="currentColor"/></svg></span><span class="navbar_item_title">Create Trade Ad</span></a><a class="nav-link site_navbar_item d-none" id="navbar_player_menu_my_trade_ads" href="#"><span class="site_navbar_icon_svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12" xml:space="preserve" fill-rule="evenodd" clip-rule="evenodd" stroke-linejoin="round" stroke-miterlimit="2"><path d="M1.84.83C1.27.83.8 1.42.8 2.13v4.52c0 .7.47 1.29 1.04 1.29h5.72c.57 0 1.04-.59 1.04-1.3V2.14c0-.71-.47-1.3-1.04-1.3H1.84Zm1.3 8.72c-.48 0-.9-.4-1.01-.97h5.7c.7 0 1.3-.73 1.3-1.61V2.49c.45.15.77.66.77 1.25v3.23c0 1.42-.94 2.58-2.08 2.58H3.14Zm1.3 1.62c-.47 0-.9-.4-1-.97H8.2c1.21 0 2.21-1.24 2.21-2.75V4.1c.46.15.78.67.78 1.25v2.1c0 2.04-1.35 3.72-2.99 3.72H4.44Z" fill="currentColor" fill-rule="nonzero"/></svg></span><span class="navbar_item_title">My Trade Ads</span></a><a class="nav-link site_navbar_item d-none" id="navbar_player_menu_trade_settings" href="#"><span class="site_navbar_icon_svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" transform="rotate(360)"><path d="M19.1 13a7 7 0 0 0 0-2l2-1.5a.5.5 0 0 0 .2-.6l-2-3.3a.5.5 0 0 0-.5-.3l-2.4 1a7 7 0 0 0-1.6-1l-.4-2.5a.5.5 0 0 0-.5-.4h-3.8c-.3 0-.5.2-.5.4l-.4 2.6-1.6.9-2.4-1c-.2 0-.4 0-.6.3L2.7 8.9c0 .2 0 .4.2.6l2 1.6-.1.9v1l-2 1.5a.5.5 0 0 0 0 .6l1.8 3.3c.2.3.4.3.6.3l2.4-1 1.6 1 .4 2.5c0 .2.2.4.5.4h3.8c.3 0 .5-.2.5-.4l.4-2.6 1.6-.9 2.4 1c.2 0 .4 0 .6-.3l1.9-3.3-.1-.6-2-1.6zM12 15.5a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z" fill="currentColor"/></svg></span><span class="navbar_item_title">My Trade Settings</span></a><div class="dropdown-divider" id="navbar_player_menu_logout_divider"></div><a class="nav-link site_navbar_item d-none" id="navbar_player_menu_logout" href="#"><span class="site_navbar_icon_svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" transform="rotate(360)"><path d="M16 17v-3H9v-4h7V7l5 5-5 5M14 2a2 2 0 012 2v2h-2V4H5v16h9v-2h2v2a2 2 0 01-2 2H5a2 2 0 01-2-2V4a2 2 0 012-2h9z" fill="currentColor"/></svg></span><span class="navbar_item_title">Logout</span></a></div></div><div class="nav-item navbar_menu_item_outer dropdown navbar_dropdown_static"><div class="nav-link dropdown-toggle navbar_menu_item_inner" id="navbarMoreFeaturesDropdown" data-toggle="dropdown" role="navigation" aria-haspopup="true" aria-expanded="false"><div class="site_navbar_menu_icon_svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" transform="rotate(360)"><path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z" fill="currentColor"/></svg></div><div class="navbar_menu_item_title">More</div></div><div class="dropdown-menu dropdown-menu-md-right" aria-labelledby="navbarMoreFeaturesDropdown"><a class="nav-link site_navbar_item" href="/discordbots"><span class="site_navbar_icon_svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" transform="rotate(360)"><path d="M12 2a2 2 0 0 1 2 2 2 2 0 0 1-1 1.7V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1H2a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.7A2 2 0 0 1 10 4a2 2 0 0 1 2-2M7.5 13A2.5 2.5 0 0 0 5 15.5 2.5 2.5 0 0 0 7.5 18a2.5 2.5 0 0 0 2.5-2.5A2.5 2.5 0 0 0 7.5 13m9 0a2.5 2.5 0 0 0-2.5 2.5 2.5 2.5 0 0 0 2.5 2.5 2.5 2.5 0 0 0 2.5-2.5 2.5 2.5 0 0 0-2.5-2.5z" fill="currentColor"/></svg></span><span class="navbar_item_title">Discord Bots</span></a><a class="nav-link site_navbar_item" href="/articles"><span class="site_navbar_icon_svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M19 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2m-5 14H7v-2h7zm3-4H7v-2h10zm0-4H7V7h10z"/></svg></span><span class="navbar_item_title">Articles</span></a><a class="nav-link site_navbar_item" href="/preferences"><span class="site_navbar_icon_svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" transform="rotate(360)"><path d="M19.1 13a7 7 0 0 0 0-2l2-1.5a.5.5 0 0 0 .2-.6l-2-3.3a.5.5 0 0 0-.5-.3l-2.4 1a7 7 0 0 0-1.6-1l-.4-2.5a.5.5 0 0 0-.5-.4h-3.8c-.3 0-.5.2-.5.4l-.4 2.6-1.6.9-2.4-1c-.2 0-.4 0-.6.3L2.7 8.9c0 .2 0 .4.2.6l2 1.6-.1.9v1l-2 1.5a.5.5 0 0 0 0 .6l1.8 3.3c.2.3.4.3.6.3l2.4-1 1.6 1 .4 2.5c0 .2.2.4.5.4h3.8c.3 0 .5-.2.5-.4l.4-2.6 1.6-.9 2.4 1c.2 0 .4 0 .6-.3l1.9-3.3-.1-.6-2-1.6zM12 15.5a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z" fill="currentColor"/></svg></span><span class="navbar_item_title">Preferences</span></a><div class="dropdown-divider"></div><a class="nav-link site_navbar_item" href="https://discord.gg/rolimons" target="_blank" rel="noopener"><span class="site_navbar_icon_svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" transform="rotate(360)"><path d="M9.6 10.97c-.55 0-.98.48-.98 1.06 0 .57.44 1.05.97 1.05.54 0 .97-.48.97-1.05.01-.58-.43-1.06-.97-1.06zm3.46 0c-.54 0-.97.48-.97 1.06 0 .57.44 1.05.97 1.05.54 0 .97-.48.97-1.05 0-.58-.43-1.06-.97-1.06z" fill="currentColor"/><path d="M17.68 3H4.95A1.95 1.95 0 0 0 3 4.96V17.8c0 1.08.87 1.96 1.95 1.96h10.77l-.5-1.76 1.21 1.13 1.15 1.06L19.63 22V4.96A1.95 1.95 0 0 0 17.68 3zM14 15.4l-.63-.76c1.25-.36 1.72-1.13 1.72-1.13a5.5 5.5 0 0 1-1.09.56 6.68 6.68 0 0 1-3.84.4 7.94 7.94 0 0 1-1.4-.41 5.4 5.4 0 0 1-.69-.33L8 13.7a.12.12 0 0 1-.04-.03l-.27-.16s.46.76 1.67 1.12l-.64.79c-2.1-.07-2.9-1.45-2.9-1.45 0-3.06 1.37-5.54 1.37-5.54 1.37-1.02 2.67-1 2.67-1l.1.12c-1.72.5-2.5 1.25-2.5 1.25l.56-.28a7.16 7.16 0 0 1 2.15-.6l.17-.02a7.76 7.76 0 0 1 4.77.9s-.75-.72-2.36-1.21l.13-.15s1.3-.03 2.67 1c0 0 1.37 2.48 1.37 5.53 0 0-.81 1.38-2.91 1.45z" fill="currentColor"/></svg></span><span class="navbar_item_title">Discord Server</span></a><a class="nav-link site_navbar_item" href="https://discord.gg/WBJ6C8Yn6h" target="_blank" rel="noopener"><span class="site_navbar_icon_svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" transform="rotate(360)"><path d="M11.5 2a8.5 8.5 0 0 0 0 17h.5v3c4.9-2.3 8-7 8-11.5C20 5.8 16.2 2 11.5 2zm1 14.5h-2v-2h2v2zm0-3.5h-2c0-3.3 3-3 3-5 0-1.1-.9-2-2-2s-2 .9-2 2h-2a4 4 0 1 1 8 0c0 2.5-3 2.8-3 5z" fill="currentColor"/></svg></span><span class="navbar_item_title">Support Server</span></a></div></div></div></div></nav>
+
+<div class="modal" id="search_modal" tabindex="-1" role="dialog" style="z-index: 2000;">
+  <div class="modal-dialog" role="document" style="max-width: 1000px;">
+    <div class="modal-content bg-primary shadow text-center" style="border-radius: 1em;">
+      <div class="modal-header bg-dark py-2" style="border-top-left-radius:1em;border-top-right-radius:1em;">
+        <h5 class="modal-title text-light">Search</h5>
+        <button class="close text-light" type="button" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+      </div>
+      <div class="modal-body text-center pb-0">
+        <div class="mt-2 input-group shadow">
+          <input class="form-control form-control-lg rounded-0 shadow border-0" id="global_item_search_textbox" style="background-color:#eee;" type="text" placeholder="Search limiteds" autocapitalize="off" spellcheck="false">
+          <input class="btn btn-flat-dark-gray-lg-font btn-square shadow" id="global_item_search_textbox_clear" type="button" value="×" aria-label="Clear limiteds search">
         </div>
-    </nav>
-    <div id="page_content_container">
-        <main id="page_content_body" class="catalog-page">
-            <h1 class="catalog-page-title">Roblox Limiteds Catalog</h1>
-            <div class="catalog-controls">
-                <div class="filter_control_grid">
-                    <div class="catalog-sort-wrap">
-                        <button class="btn btn-primary dropdown-toggle text-truncate rounded-0 w-100 px-1" id="catalog-sort-toggle" type="button" aria-expanded="false" aria-haspopup="true">
-                            <span id="catalog-sort-label" title="If value data is unavailable, items are sorted by best price.">Highest Value</span><span class="caret"></span>
-                        </button>
-                        <div class="catalog-sort-menu" id="catalog-sort-menu" role="menu" aria-labelledby="catalog-sort-toggle">
-                            <button class="catalog-sort-option" type="button" data-sort="newest">Newest</button>
-                            <button class="catalog-sort-option active" type="button" data-sort="highest-value" disabled title="Value data is not included in the local snapshot.">Highest Value</button>
-                            <button class="catalog-sort-option" type="button" data-sort="lowest-value" disabled title="Value data is not included in the local snapshot.">Lowest Value</button>
-                            <button class="catalog-sort-option" type="button" data-sort="lowest-rap" disabled title="RAP data is not included in the local snapshot.">Lowest RAP</button>
-                            <button class="catalog-sort-option" type="button" data-sort="highest-rap" disabled title="RAP data is not included in the local snapshot.">Highest RAP</button>
-                            <button class="catalog-sort-option" type="button" data-sort="lowest-price">Lowest Price</button>
-                            <button class="catalog-sort-option" type="button" data-sort="highest-price">Highest Price</button>
-                            <button class="catalog-sort-option" type="button" data-sort="least-copies" disabled>Least Available Copies</button>
-                            <button class="catalog-sort-option" type="button" data-sort="most-copies" disabled>Most Available Copies</button>
-                        </div>
-                    </div>
-                    <div><button class="btn btn-primary rounded-0 w-100 px-1" type="button" data-filter-toggle="asset-types-filters" aria-expanded="false">Item Types</button></div>
-                    <div><button class="btn btn-primary rounded-0 w-100 px-1" type="button" data-filter-toggle="demand-filters" aria-expanded="false">Demand</button></div>
-                    <div><button class="btn btn-primary rounded-0 w-100 px-1" type="button" data-filter-toggle="trend-filters" aria-expanded="false">Trend</button></div>
-                    <div><button class="btn btn-primary rounded-0 w-100 px-1" type="button" data-filter-toggle="categories-filters" aria-expanded="false">Categories</button></div>
-                    <div><button class="btn btn-primary rounded-0 w-100 px-1" type="button" data-filter-toggle="range-filters" aria-expanded="false">Range Filters</button></div>
-                </div>
-
-                <div class="catalog-search-box input-group shadow">
-                    <input class="form-control" id="catalog-search" type="search" placeholder="Search" autocomplete="off" aria-label="Search limited items">
-                </div>
-
-                <section class="catalog-filter-panel" id="asset-types-filters" aria-label="Item type filters">
-                    <div class="catalog-filter-panel-header">Item Types</div>
-                    <div class="catalog-filter-panel-content">
-                        <button class="filter-button btn btn-primary" type="button" data-type-filter="8" aria-pressed="false">Hats</button>
-                        <button class="filter-button btn btn-primary" type="button" data-type-filter="18" aria-pressed="false">Faces</button>
-                        <button class="filter-button btn btn-primary" type="button" data-type-filter="19" aria-pressed="false">Gears</button>
-                        <button class="filter-button btn btn-primary" type="button" data-type-filter="41" aria-pressed="false">Hair</button>
-                        <button class="filter-button btn btn-primary" type="button" data-type-filter="42" aria-pressed="false">Face</button>
-                        <button class="filter-button btn btn-primary" type="button" data-type-filter="43" aria-pressed="false">Neck</button>
-                        <button class="filter-button btn btn-primary" type="button" data-type-filter="44" aria-pressed="false">Shoulder</button>
-                        <button class="filter-button btn btn-primary" type="button" data-type-filter="45" aria-pressed="false">Front</button>
-                        <button class="filter-button btn btn-primary" type="button" data-type-filter="46" aria-pressed="false">Back</button>
-                        <button class="filter-button btn btn-primary" type="button" data-type-filter="47" aria-pressed="false">Waist</button>
-                    </div>
-                </section>
-
-                <section class="catalog-filter-panel" id="demand-filters" aria-label="Demand filters">
-                    <div class="catalog-filter-panel-header">Demand</div>
-                    <div class="catalog-filter-panel-content">
-                        <button class="filter-button btn btn-primary" type="button" disabled>Amazing</button>
-                        <button class="filter-button btn btn-primary" type="button" disabled>High</button>
-                        <button class="filter-button btn btn-primary" type="button" disabled>Normal</button>
-                        <button class="filter-button btn btn-primary" type="button" disabled>Low</button>
-                        <button class="filter-button btn btn-primary" type="button" disabled>Terrible</button>
-                        <button class="filter-button btn btn-primary" type="button" disabled>Unassigned</button>
-                    </div>
-                    <p class="catalog-filter-note">Demand data is not included in the local item snapshot.</p>
-                </section>
-
-                <section class="catalog-filter-panel" id="trend-filters" aria-label="Trend filters">
-                    <div class="catalog-filter-panel-header">Trend</div>
-                    <div class="catalog-filter-panel-content">
-                        <button class="filter-button btn btn-primary" type="button" disabled>Raising</button>
-                        <button class="filter-button btn btn-primary" type="button" disabled>Stable</button>
-                        <button class="filter-button btn btn-primary" type="button" disabled>Lowering</button>
-                        <button class="filter-button btn btn-primary" type="button" disabled>Unstable</button>
-                        <button class="filter-button btn btn-primary" type="button" disabled>Unassigned</button>
-                    </div>
-                    <p class="catalog-filter-note">Trend data is not included in the local item snapshot.</p>
-                </section>
-
-                <section class="catalog-filter-panel" id="categories-filters" aria-label="Category filters">
-                    <div class="catalog-filter-panel-header">Categories</div>
-                    <div class="catalog-filter-panel-content">
-                        <button class="filter-button btn btn-primary" type="button" disabled>Only Rares</button>
-                        <button class="filter-button btn btn-primary" type="button" disabled>Only Projecteds</button>
-                        <button class="filter-button btn btn-primary" type="button" disabled>Tablets</button>
-                        <button class="filter-button btn btn-primary" type="button" disabled>Unobtainables</button>
-                    </div>
-                    <p class="catalog-filter-note">These Rolimon's category labels are not included in the local item snapshot.</p>
-                </section>
-
-                <section class="catalog-filter-panel" id="range-filters" aria-label="Numeric range filters">
-                    <div class="catalog-filter-panel-header">Range Filters</div>
-                    <div class="catalog-filter-panel-content">
-                        <div class="catalog-range-pair">
-                            <div><label for="filter-value-min">Min Value</label><input class="catalog-range-input" id="filter-value-min" type="number" min="0" disabled title="Value data is not included in the local snapshot."></div>
-                            <div><label for="filter-value-max">Max Value</label><input class="catalog-range-input" id="filter-value-max" type="number" min="0" disabled title="Value data is not included in the local snapshot."></div>
-                        </div>
-                        <div class="catalog-range-pair">
-                            <div><label for="filter-rap-min">Min RAP</label><input class="catalog-range-input" id="filter-rap-min" type="number" min="0" disabled title="RAP data is not included in the local snapshot."></div>
-                            <div><label for="filter-rap-max">Max RAP</label><input class="catalog-range-input" id="filter-rap-max" type="number" min="0" disabled title="RAP data is not included in the local snapshot."></div>
-                        </div>
-                        <div class="catalog-range-pair">
-                            <div><label for="filter-best-price-min">Min Best Price</label><input class="catalog-range-input" id="filter-best-price-min" type="number" min="0"></div>
-                            <div><label for="filter-best-price-max">Max Best Price</label><input class="catalog-range-input" id="filter-best-price-max" type="number" min="0"></div>
-                        </div>
-                        <div class="catalog-range-pair">
-                            <div><label for="filter-available-copies-min">Min Avail Copies</label><input class="catalog-range-input" id="filter-available-copies-min" type="number" min="0" disabled></div>
-                            <div><label for="filter-available-copies-max">Max Avail Copies</label><input class="catalog-range-input" id="filter-available-copies-max" type="number" min="0" disabled></div>
-                        </div>
-                    </div>
-                    <p class="catalog-filter-note">Value, RAP, and Available ranges unlock automatically when those fields are present in the refreshed API snapshot.</p>
-                </section>
-            </div>
-
-            <div class="catalog-pagination" id="catalog-pagination-top" aria-label="Catalog pages"></div>
-            <div class="catalog-results-count sr-only" id="catalog-result-count" aria-live="polite">Loading limited items...</div>
-            <div class="catalog-results-grid" id="catalog-results" role="list"></div>
-            <div class="catalog-pagination" id="catalog-pagination-bottom" aria-label="Catalog pages"></div>
-        </main>
+        <div class="mt-3 global_item_search_mix_container" style="min-height:400px;"></div>
+      </div>
     </div>
-    <script src="/data/limited_items.js?v=2"></script>
-    <script src="/js/site_navigation.js?v=2"></script>
-    <script src="/js/site_search.js"></script>
-    <script src="/js/catalog.js?v=5"></script>
+  </div>
+</div>
+
+<div id="page_content_container">
+  <div id="left_gutter"></div>
+  <div id="page_content_body">
+    <div class="px-3" style="margin-top: 12px;">
+      <div class="filter_control_grid">
+        <div class="mr-3 w-100 position-relative">
+          <button class="btn btn-primary dropdown-toggle text-truncate rounded-0 w-100 px-1" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+            <span class="selection" id="sort-type-dropdown-text">Highest Value</span>
+            <span class="caret"></span>
+          </button>
+          <div class="dropdown-menu rounded-0 w-100" role="menu">
+            <a class="dropdown-item" data-dropdown="sort_type" data-field="date_added_descending" href="#">Newest</a>
+            <a class="dropdown-item" data-dropdown="sort_type" data-field="value_descending" href="#">Highest Value</a>
+            <a class="dropdown-item" data-dropdown="sort_type" data-field="value_ascending" href="#">Lowest Value</a>
+            <a class="dropdown-item" data-dropdown="sort_type" data-field="rap_ascending" href="#">Lowest RAP</a>
+            <a class="dropdown-item" data-dropdown="sort_type" data-field="rap_descending" href="#">Highest RAP</a>
+            <a class="dropdown-item" data-dropdown="sort_type" data-field="best_price_ascending" href="#">Lowest Price</a>
+            <a class="dropdown-item" data-dropdown="sort_type" data-field="best_price_descending" href="#">Highest Price</a>
+            <a class="dropdown-item" data-dropdown="sort_type" data-field="available_copies_ascending" href="#">Least Available Copies</a>
+            <a class="dropdown-item" data-dropdown="sort_type" data-field="available_copies_descending" href="#">Most Available Copies</a>
+            <a class="dropdown-item" data-dropdown="sort_type" data-field="bc_copies_ascending" href="#">Least Premium Copies</a>
+            <a class="dropdown-item" data-dropdown="sort_type" data-field="bc_copies_descending" href="#">Most Premium Copies</a>
+          </div>
+        </div>
+        <div class="mr-3 w-100"><button class="btn btn-primary rounded-0 w-100 px-1" type="button" data-toggle="collapse" data-target="#asset-types-filters" aria-expanded="false" aria-controls="asset-types-filters">Item Types</button></div>
+        <div class="mr-3 w-100"><button class="btn btn-primary rounded-0 w-100 px-1" type="button" data-toggle="collapse" data-target="#demand-filters" aria-expanded="false" aria-controls="demand-filters">Demand</button></div>
+        <div class="mr-3 w-100"><button class="btn btn-primary rounded-0 w-100 px-1" type="button" data-toggle="collapse" data-target="#trend-filters" aria-expanded="false" aria-controls="trend-filters">Trend</button></div>
+        <div class="mr-3 w-100"><button class="btn btn-primary rounded-0 w-100 px-1" type="button" data-toggle="collapse" data-target="#categories-filters" aria-expanded="false" aria-controls="categories-filters">Categories</button></div>
+        <div class="mr-3 w-100"><button class="btn btn-primary rounded-0 w-100 px-1" type="button" data-toggle="collapse" data-target="#range-filters" aria-expanded="false" aria-controls="range-filters">Range Filters</button></div>
+      </div>
+
+      <div class="search_box my-3 mr-3 input-group shadow">
+        <input class="form-control bg-primary text-light border-0" id="filter-textbox-search" type="search" placeholder="Search" autocapitalize="off" spellcheck="false">
+      </div>
+
+      <div class="d-flex flex-wrap">
+        <div class="collapse mb-3 w-100" id="asset-types-filters" style="background-color: #30363c;">
+          <div class="d-flex justify-content-between">
+            <div class="mt-auto ml-2 small" style="color: #adadad;">Item Types</div>
+            <div class="d-flex"><div data-toggle="collapse" data-target="#asset-types-filters" role="button"><div class="filter-pane-top-button btn btn-primary">×</div></div></div>
+          </div>
+          <div class="pl-2 py-1 d-flex flex-wrap" style="background-color: #30363c;">
+            <button class="filter-button btn btn-primary" id="filter-button-asset-types-hats" type="button" aria-pressed="false">Hats</button>
+            <button class="filter-button btn btn-primary" id="filter-button-asset-types-faces" type="button" aria-pressed="false">Faces</button>
+            <button class="filter-button btn btn-primary" id="filter-button-asset-types-gears" type="button" aria-pressed="false">Gears</button>
+            <button class="filter-button btn btn-primary" id="filter-button-asset-types-hair-accessories" type="button" aria-pressed="false">Hair</button>
+            <button class="filter-button btn btn-primary" id="filter-button-asset-types-face-accessories" type="button" aria-pressed="false">Face</button>
+            <button class="filter-button btn btn-primary" id="filter-button-asset-types-neck-accessories" type="button" aria-pressed="false">Neck</button>
+            <button class="filter-button btn btn-primary" id="filter-button-asset-types-shoulder-accessories" type="button" aria-pressed="false">Shoulder</button>
+            <button class="filter-button btn btn-primary" id="filter-button-asset-types-front-accessories" type="button" aria-pressed="false">Front</button>
+            <button class="filter-button btn btn-primary" id="filter-button-asset-types-back-accessories" type="button" aria-pressed="false">Back</button>
+            <button class="filter-button btn btn-primary" id="filter-button-asset-types-waist-accessories" type="button" aria-pressed="false">Waist</button>
+          </div>
+        </div>
+
+        <div class="collapse mb-3 w-100" id="demand-filters" style="background-color: #30363c;">
+          <div class="d-flex justify-content-between">
+            <div class="mt-auto ml-2 small" style="color: #adadad;">Demand</div>
+            <div class="d-flex"><div data-toggle="collapse" data-target="#demand-filters" role="button"><div class="filter-pane-top-button btn btn-primary">×</div></div></div>
+          </div>
+          <div class="px-2 py-1 d-flex flex-wrap" style="background-color: #30363c;">
+            <button class="filter-button btn btn-primary" id="filter-button-demand-amazing" type="button" aria-pressed="false">Amazing</button>
+            <button class="filter-button btn btn-primary" id="filter-button-demand-high" type="button" aria-pressed="false">High</button>
+            <button class="filter-button btn btn-primary" id="filter-button-demand-normal" type="button" aria-pressed="false">Normal</button>
+            <button class="filter-button btn btn-primary" id="filter-button-demand-low" type="button" aria-pressed="false">Low</button>
+            <button class="filter-button btn btn-primary" id="filter-button-demand-terrible" type="button" aria-pressed="false">Terrible</button>
+            <button class="filter-button btn btn-primary" id="filter-button-demand-unassigned" type="button" aria-pressed="false">Unassigned</button>
+          </div>
+        </div>
+
+        <div class="collapse mb-3 w-100" id="trend-filters" style="background-color: #30363c;">
+          <div class="d-flex justify-content-between">
+            <div class="mt-auto ml-2 small" style="color: #adadad;">Trend</div>
+            <div class="d-flex"><div data-toggle="collapse" data-target="#trend-filters" role="button"><div class="filter-pane-top-button btn btn-primary">×</div></div></div>
+          </div>
+          <div class="px-2 py-1 d-flex flex-wrap" style="background-color: #30363c;">
+            <button class="filter-button btn btn-primary" id="filter-button-trend-raising" type="button" aria-pressed="false">Raising</button>
+            <button class="filter-button btn btn-primary" id="filter-button-trend-stable" type="button" aria-pressed="false">Stable</button>
+            <button class="filter-button btn btn-primary" id="filter-button-trend-lowering" type="button" aria-pressed="false">Lowering</button>
+            <button class="filter-button btn btn-primary" id="filter-button-trend-unstable" type="button" aria-pressed="false">Unstable</button>
+            <button class="filter-button btn btn-primary" id="filter-button-trend-unassigned" type="button" aria-pressed="false">Unassigned</button>
+          </div>
+        </div>
+
+        <div class="collapse mb-3 w-100" id="categories-filters" style="background-color: #30363c;">
+          <div class="d-flex justify-content-between">
+            <div class="mt-auto ml-2 small" style="color: #adadad;">Categories</div>
+            <div class="d-flex"><div data-toggle="collapse" data-target="#categories-filters" role="button"><div class="filter-pane-top-button btn btn-primary">×</div></div></div>
+          </div>
+          <div class="px-2 py-1 d-flex flex-wrap" style="background-color: #30363c;">
+            <button class="filter-button btn btn-primary" id="filter-button-categories-only-rares" type="button" aria-pressed="false">Only Rares</button>
+            <button class="filter-button btn btn-primary" id="filter-button-categories-only-projected" type="button" aria-pressed="false">Only Projecteds</button>
+            <button class="filter-button btn btn-primary" id="filter-button-categories-tablets" type="button" aria-pressed="false">Tablets</button>
+            <button class="filter-button btn btn-primary" id="filter-button-categories-unobtainables" type="button" aria-pressed="false">Unobtainables</button>
+          </div>
+        </div>
+
+        <div class="collapse mb-3 w-100" id="range-filters" style="background-color: #30363c;">
+          <div class="d-flex justify-content-between">
+            <div class="mt-auto ml-2 small" style="color: #adadad;">Range Filters</div>
+            <div class="d-flex"><div data-toggle="collapse" data-target="#range-filters" role="button"><div class="filter-pane-top-button btn btn-primary">×</div></div></div>
+          </div>
+          <div class="d-flex flex-wrap align-items-end pt-1">
+            <div class="mx-2 mb-1"><div class="stat-textbox-title-small text-muted">Min Value</div><input id="filter-min-value" class="filter-text-box form-control form-control-sm" type="number" placeholder="Min"></div>
+            <div class="mx-2 mb-1"><div class="stat-textbox-title-small text-muted">Max Value</div><input id="filter-max-value" class="filter-text-box form-control form-control-sm" type="number" placeholder="Max"></div>
+            <div class="mx-2 mb-1"><div class="stat-textbox-title-small text-muted">Min RAP</div><input id="filter-min-rap" class="filter-text-box form-control form-control-sm" type="number" placeholder="Min"></div>
+            <div class="mx-2 mb-1"><div class="stat-textbox-title-small text-muted">Max RAP</div><input id="filter-max-rap" class="filter-text-box form-control form-control-sm" type="number" placeholder="Max"></div>
+            <div class="mx-2 mb-1"><div class="stat-textbox-title-small text-muted">Min Best Price</div><input id="filter-min-price" class="filter-text-box form-control form-control-sm" type="number" placeholder="Min"></div>
+            <div class="mx-2 mb-1"><div class="stat-textbox-title-small text-muted">Max Best Price</div><input id="filter-max-price" class="filter-text-box form-control form-control-sm" type="number" placeholder="Max"></div>
+            <div class="mx-2 mb-1"><div class="stat-textbox-title-small text-muted">Min Avail Copies</div><input id="filter-min-avail" class="filter-text-box form-control form-control-sm" type="number" placeholder="Min"></div>
+            <div class="mx-2 mb-1"><div class="stat-textbox-title-small text-muted">Max Avail Copies</div><input id="filter-max-avail" class="filter-text-box form-control form-control-sm" type="number" placeholder="Max"></div>
+            <div class="mx-2 mb-1"><div class="stat-textbox-title-small text-muted">Min Prem Copies</div><input id="filter-min-premium" class="filter-text-box form-control form-control-sm" type="number" placeholder="Min"></div>
+            <div class="mx-2 mb-1"><div class="stat-textbox-title-small text-muted">Max Prem Copies</div><input id="filter-max-premium" class="filter-text-box form-control form-control-sm" type="number" placeholder="Max"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="catalog-mix-container" class="mix_container px-3"></div>
+  </div>
+  <div id="right_gutter"></div>
+</div>
+
+<footer data-site-footer="1" class="bg-primary"><div style="max-width: 1138px; margin: auto;"><div class="sitefooter-info-section-grid"><div><div class="d-flex"><div class="my-auto"><div style="width: 17px; margin-top: 2px; margin-right: 2px;"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1093.96 1466.19"><path fill="#0084dd" d="M1093.96 521.57 0 0v469.51l141.03-67.38 250.04 119.21L0 707.78v369.74l815.6 388.67-500.65-573.21 779.01-371.41z"/></svg></div></div><div class="sitefooter-about-title">Rolimon's</div></div><div>Providing statistics, tools, and analytics for the Roblox trading, gaming, and related communities.</div></div><div><div class="sitefooter-links-title">Socials</div><a class="d-flex align-items-center" href="https://discord.gg/rolimons" target="_blank" rel="noopener"><div style="width: 26px; height: 34px; display: flex; align-items: center; justify-content: center; line-height: 0;"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style="transform:translateY(-2px);" width="26" height="26" viewBox="0 0 24 24"><path fill="#5865f2" d="M14.82 4.26a10.14 10.14 0 0 0-.53 1.1 14.66 14.66 0 0 0-4.58 0 10.14 10.14 0 0 0-.53-1.1 16 16 0 0 0-4.13 1.3 17.33 17.33 0 0 0-3 11.59 16.6 16.6 0 0 0 5.07 2.59A12.89 12.89 0 0 0 8.23 18a9.65 9.65 0 0 1-1.71-.83 3.39 3.39 0 0 0 .42-.33 11.66 11.66 0 0 0 10.12 0q.21.18.42.33a10.84 10.84 0 0 1-1.71.84 12.41 12.41 0 0 0 1.08 1.78 16.44 16.44 0 0 0 5.06-2.59 17.22 17.22 0 0 0-3-11.59 16.09 16.09 0 0 0-4.09-1.35zM8.68 14.81a1.94 1.94 0 0 1-1.8-2 1.93 1.93 0 0 1 1.8-2 1.93 1.93 0 0 1 1.8 2 1.93 1.93 0 0 1-1.8 2zm6.64 0a1.94 1.94 0 0 1-1.8-2 1.93 1.93 0 0 1 1.8-2 1.92 1.92 0 0 1 1.8 2 1.92 1.92 0 0 1-1.8 2z"/></svg></div><div class="sitefooter-links-link sitefooter-info-link-social">Discord</div></a></div><div><div class="sitefooter-links-title">Links</div><a class="sitefooter-links-link" href="/about">About</a><a class="sitefooter-links-link" href="/termsandprivacy">Terms & Privacy</a><a class="sitefooter-links-link" href="/contact">Contact</a></div></div><div class="text-center"><div id="consent-box" style="display:none"><a class="text-light mx-3" style="color: #ddd; cursor: pointer; font-size: 0.9em; display: block;" role="button" tabindex="0" onclick="window.__cmp('showModal');">Withdraw/Modify Consent</a></div></div><div class="text-center"><div class="mx-3" id="ccpa-link-box" data-ccpa-link="1" style="color: #ddd; font-size: 0.9em; display: block;"></div></div><div class="text-center pb-4 mt-3"><p class="mx-auto small px-2 mb-0" style="color:#888;"></p></div><a class="rounded" id="scroll-to-top" href="#">&#10148;</a></div>  </div>
+<div class="container-fluid px-0" style="max-width:1138px;"><div class="text-center py-1" style="color:#9aa6af;font-size:.8rem;">Copyright © Chrono's 2026. Not affiliated with the Roblox Corporation.</div></div>
+</footer>
+
+<script src="/data/limited_items.js?v=8"></script>
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/js/site_search.js?v=9"></script>
+<script src="/js/catalog.js?v=71"></script>
 </body>
 </html>

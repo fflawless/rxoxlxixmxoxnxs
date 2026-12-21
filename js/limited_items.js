@@ -44,7 +44,7 @@
         const imageUrl = item.thumbnailUrl;
         if (
             typeof imageUrl === "string" &&
-            imageUrl.startsWith("https://www.hexium.wtf/images/thumbnails/")
+            imageUrl.(item.thumbnailUrl.startsWith("/static/thumbs/") || item.thumbnailUrl.startsWith("https://www.hexium.wtf/images/thumbnails/"))
         ) {
             const image = document.createElement("img");
             image.className = "gen_items_slider_card_main_image";

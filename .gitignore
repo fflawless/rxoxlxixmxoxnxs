@@ -1,0 +1,10 @@
+cookies
+.env
+csrf.txt
+*.db
+*.db-wal
+*.db-shm
+static/thumbs/
+fetcher.log
+__pycache__/
+*.pyc

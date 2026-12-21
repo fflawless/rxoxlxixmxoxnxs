@@ -1,432 +1,345 @@
 (function () {
-    "use strict";
+  "use strict";
 
-    const snapshot = window.HEXIUM_LIMITED_ITEM_SNAPSHOT;
-    const result = snapshot && snapshot.apis && snapshot.apis.hexium_limited_items;
-    const searchInput = document.getElementById("catalog-search");
-    const resultCount = document.getElementById("catalog-result-count");
-    const resultsContainer = document.getElementById("catalog-results");
-    const pageSize = 30;
-    const selectedTypes = new Set();
-    let sortBy = "highest-value";
-    let currentPage = 1;
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (m) {
+      return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[m];
+    });
+  }
 
-    if (!result || !Array.isArray(result.items)) {
-        console.error("The bundled limited-item API snapshot is missing or invalid.");
-        resultCount.textContent = "Limited items could not be loaded.";
-        return;
+  function numOrNull(v) {
+    if (v === null || v === undefined || v === "") return null;
+    var n = Number(v);
+    return Number.isFinite(n) && n >= 0 && n < 100000000 ? n : null;
+  }
+
+  function itemPrice(item) {
+    var p = numOrNull(item.lowestPrice);
+    if (p !== null) return p;
+    return numOrNull(item.price);
+  }
+
+  function itemRap(item) {
+    var r = numOrNull(item.rap);
+    if (r !== null) return r;
+    return numOrNull(item.recentAveragePrice);
+  }
+
+  function itemValueNum(item) {
+    if (typeof item.value === "string") return null;
+    return numOrNull(item.value);
+  }
+
+    function itemValueText(item) {
+    if (typeof item.value === "string") {
+      var trimmed = item.value.trim();
+      if (!trimmed || trimmed.toLowerCase() === "not assigned") return "-";
+      return trimmed;
     }
+    var v = itemValueNum(item);
+    return v === null ? "-" : v.toLocaleString();
+  }
 
-    const items = result.items.slice();
+  function availableCopies(item) {
+    var c = numOrNull(item.unitsAvailableForConsumption);
+    if (c !== null) return c;
+    return numOrNull(item.stock);
+  }
 
-    function parseNumber(value) {
-        if (value === "" || value === null || value === undefined) return null;
-        const number = Number(value);
-        return Number.isFinite(number) && number >= 0 ? number : null;
-    }
+  function metricText(v) {
+    return v === null || v === undefined ? "-" : Number(v).toLocaleString();
+  }
 
-    function itemPrice(item) {
-        const price = parseNumber(item.lowestPrice);
-        if (price !== null) return price;
-        if (item.priceStatus) return null;
-        return parseNumber(item.price);
-    }
+  var TYPE_MAP = {
+    "filter-button-asset-types-hats": 8,
+    "filter-button-asset-types-faces": 18,
+    "filter-button-asset-types-gears": 17,
+    "filter-button-asset-types-hair-accessories": 41,
+    "filter-button-asset-types-face-accessories": 42,
+    "filter-button-asset-types-neck-accessories": 43,
+    "filter-button-asset-types-shoulder-accessories": 44,
+    "filter-button-asset-types-front-accessories": 45,
+    "filter-button-asset-types-back-accessories": 46,
+    "filter-button-asset-types-waist-accessories": 47
+  };
 
-    function itemRap(item) {
-        return parseNumber(item.rap) ?? parseNumber(item.recentAveragePrice);
-    }
+  var state = {
+    sort: "value_descending",
+    search: "",
+    assetTypes: new Set(),
+    demands: new Set(),
+    trends: new Set(),
+    categories: new Set()
+  };
 
-    function itemValue(item) {
-        return parseNumber(item.value) ?? parseNumber(item.estimatedValue);
-    }
+  function getItems() {
+    var snap = window.HEXIUM_LIMITED_ITEM_SNAPSHOT;
+    var res = snap && snap.apis && snap.apis.hexium_limited_items;
+    if (res && Array.isArray(res.items)) return res.items.slice();
+    return [];
+  }
 
-    function availableCopies(item) {
-        return parseNumber(item.unitsAvailableForConsumption);
-    }
+  function readNum(id) {
+    var el = document.getElementById(id);
+    if (!el || el.value === "") return null;
+    var n = Number(el.value);
+    return Number.isFinite(n) ? n : null;
+  }
 
-    const hasValueData = items.some(function (item) { return itemValue(item) !== null; });
-    const hasRapData = items.some(function (item) { return itemRap(item) !== null; });
-    const hasAvailableCopyData = items.some(function (item) { return availableCopies(item) !== null; });
+  function inRange(val, min, max) {
+    if (min === null && max === null) return true;
+    if (val === null || val === undefined) return false;
+    if (min !== null && val < min) return false;
+    if (max !== null && val > max) return false;
+    return true;
+  }
 
-    function itemPremium(item) {
-        return parseNumber(item.premium) ?? parseNumber(item.premiumPercentage);
-    }
+  function filterItems(items) {
+    var q = state.search.trim().toLowerCase();
+    var minVal = readNum("filter-min-value"), maxVal = readNum("filter-max-value");
+    var minRap = readNum("filter-min-rap"), maxRap = readNum("filter-max-rap");
+    var minPrice = readNum("filter-min-price"), maxPrice = readNum("filter-max-price");
+    var minAvail = readNum("filter-min-avail"), maxAvail = readNum("filter-max-avail");
+    var minPrem = readNum("filter-min-premium"), maxPrem = readNum("filter-max-premium");
 
-    function updateMetricFilterAvailability() {
-        ["lowest-value", "highest-value"].forEach(function (sort) {
-            const option = document.querySelector('[data-sort="' + sort + '"]');
-            if (option) {
-                option.disabled = !hasValueData;
-                if (!hasValueData) {
-                    option.title = "Value data is missing; Highest Value falls back to Best Price.";
-                }
-            }
-        });
-        ["lowest-rap", "highest-rap"].forEach(function (sort) {
-            const option = document.querySelector('[data-sort="' + sort + '"]');
-            if (option) option.disabled = !hasRapData;
-        });
-        ["least-copies", "most-copies"].forEach(function (sort) {
-            const option = document.querySelector('[data-sort="' + sort + '"]');
-            if (option) option.disabled = !hasAvailableCopyData;
-        });
-        document.getElementById("filter-value-min").disabled = !hasValueData;
-        document.getElementById("filter-value-max").disabled = !hasValueData;
-        document.getElementById("filter-rap-min").disabled = !hasRapData;
-        document.getElementById("filter-rap-max").disabled = !hasRapData;
-        document.getElementById("filter-available-copies-min").disabled = !hasAvailableCopyData;
-        document.getElementById("filter-available-copies-max").disabled = !hasAvailableCopyData;
-    }
+    return items.filter(function (it) {
+      if (q) {
+        var hay = [it.name || "", it.id || "", it.creatorName || ""].join(" ").toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      if (state.assetTypes.size > 0 && !state.assetTypes.has(Number(it.assetType))) return false;
 
-    function metricText(value) {
-        return value === null ? "-" : value.toLocaleString();
-    }
+      var dem = (it.demand || "Not Assigned").toString().toLowerCase();
+      if (state.demands.size > 0) {
+        var demKey = (dem === "not assigned" || !it.demand) ? "unassigned" : dem;
+        if (!state.demands.has(demKey)) return false;
+      }
 
-    function compareNullable(a, b, descending) {
-        if (a === null && b !== null) return 1;
-        if (a !== null && b === null) return -1;
-        if (a === null && b === null) return 0;
-        if (a === b) return 0;
-        return descending ? b - a : a - b;
-    }
+      var tr = (it.trend || "Not Assigned").toString().toLowerCase();
+      if (state.trends.size > 0) {
+        var trKey = (tr === "not assigned" || !it.trend) ? "unassigned" : tr;
+        if (!state.trends.has(trKey)) return false;
+      }
 
-    function compareItems(a, b) {
-        let comparison = 0;
-        if (sortBy === "newest") {
-            const dateA = Date.parse(a.createdAt || "");
-            const dateB = Date.parse(b.createdAt || "");
-            const validA = Number.isFinite(dateA);
-            const validB = Number.isFinite(dateB);
-            if (!validA && validB) return 1;
-            if (validA && !validB) return -1;
-            if (validA && validB && dateA !== dateB) return dateB - dateA;
-        } else if (sortBy === "highest-value" || sortBy === "lowest-value") {
-            const valueA = itemValue(a) ?? itemPrice(a);
-            const valueB = itemValue(b) ?? itemPrice(b);
-            comparison = compareNullable(valueA, valueB, sortBy === "highest-value");
-        } else if (sortBy === "lowest-rap" || sortBy === "highest-rap") {
-            comparison = compareNullable(itemRap(a), itemRap(b), sortBy === "highest-rap");
-        } else if (sortBy === "lowest-price" || sortBy === "highest-price") {
-            comparison = compareNullable(itemPrice(a), itemPrice(b), sortBy === "highest-price");
-        } else if (sortBy === "least-copies" || sortBy === "most-copies") {
-            comparison = compareNullable(availableCopies(a), availableCopies(b), sortBy === "most-copies");
+      if (state.categories.size > 0) {
+        var ok = false;
+        if (state.categories.has("only-rares") && Number(it.rare) === 1) ok = true;
+        if (state.categories.has("only-projected") && Number(it.projected) === 1) ok = true;
+        if (state.categories.has("tablets") && /tablet/i.test(it.name || "")) ok = true;
+        if (state.categories.has("unobtainables") && Array.isArray(it.itemRestrictions) && it.itemRestrictions.indexOf("Unobtainable") !== -1) ok = true;
+        if (!ok) return false;
+      }
+
+      if (!inRange(itemValueNum(it), minVal, maxVal)) return false;
+      if (!inRange(itemRap(it), minRap, maxRap)) return false;
+      if (!inRange(itemPrice(it), minPrice, maxPrice)) return false;
+      if (!inRange(availableCopies(it), minAvail, maxAvail)) return false;
+      if (!inRange(null, minPrem, maxPrem)) return false;
+
+      return true;
+    });
+  }
+
+  function sortItems(items) {
+    var list = items.slice();
+    list.sort(function (a, b) {
+      switch (state.sort) {
+        case "date_added_descending": {
+          var da = Date.parse(a.createdAt || "") || 0;
+          var db = Date.parse(b.createdAt || "") || 0;
+          return db - da;
         }
-        return comparison || String(a.name || "").localeCompare(String(b.name || ""));
-    }
-
-    function itemUrl(item) {
-        return "/item/" + encodeURIComponent(item.id) + "/";
-    }
-
-    function formatPrice(item) {
-        const price = itemPrice(item);
-        return price === null ? "-" : price.toLocaleString();
-    }
-
-    function createStat(item, label, value, creator) {
-        const row = document.createElement("a");
-        row.className = "gen_items_slider_stat_row";
-        row.href = itemUrl(item);
-
-        const heading = document.createElement("div");
-        heading.className = "gen_items_slider_stat_header";
-        heading.textContent = label;
-
-        const data = document.createElement("div");
-        data.className = "gen_items_slider_stat_data";
-        data.textContent = value;
-        if (creator) data.style.color = "#89b7d4";
-
-        row.append(heading, data);
-        return row;
-    }
-
-    function createCard(item) {
-        const wrapper = document.createElement("div");
-        wrapper.className = "catalog-item";
-        wrapper.setAttribute("role", "listitem");
-
-        const card = document.createElement("div");
-        card.className = "gen_items_slider_card shift_up_sm";
-        const container = document.createElement("div");
-        container.className = "gen_items_slider_card_container shadow_sm_25";
-
-        const titleContainer = document.createElement("div");
-        titleContainer.className = "gen_items_slider_title_container";
-        const title = document.createElement("a");
-        title.className = "gen_items_slider_title";
-        title.href = itemUrl(item);
-        title.title = item.name || "Limited item";
-        title.textContent = item.name || "Limited item";
-        titleContainer.appendChild(title);
-
-        const imageLink = document.createElement("a");
-        imageLink.href = itemUrl(item);
-        const imageContainer = document.createElement("div");
-        imageContainer.className = "gen_items_slider_main_image_container position-relative";
-        const image = document.createElement("img");
-        image.className = "gen_items_slider_card_main_image";
-        image.alt = item.name || "Limited item";
-        image.loading = "lazy";
-        image.decoding = "async";
-        image.width = 110;
-        image.height = 110;
-        image.src = typeof item.thumbnailUrl === "string" &&
-            item.thumbnailUrl.startsWith("https://www.hexium.wtf/images/thumbnails/")
-            ? item.thumbnailUrl
-            : "/img/transparent-square-110.png";
-        imageContainer.appendChild(image);
-
-        imageLink.appendChild(imageContainer);
-
-        const info = document.createElement("div");
-        info.className = "gen_items_slider_info_section";
-        info.append(
-            createStat(item, "Price", formatPrice(item), false),
-            createStat(item, "RAP", metricText(itemRap(item)), false),
-            createStat(item, "Value", metricText(itemValue(item)), false),
-            createStat(item, "Available", metricText(availableCopies(item)), false),
-            createStat(item, "Premium", metricText(itemPremium(item)), false)
-        );
-        container.append(titleContainer, imageLink, info);
-        card.appendChild(container);
-        wrapper.appendChild(card);
-        return wrapper;
-    }
-
-    function readRange(minId, maxId) {
-        return {
-            min: parseNumber(document.getElementById(minId).value),
-            max: parseNumber(document.getElementById(maxId).value),
-        };
-    }
-
-    function withinRange(value, range) {
-        if (range.min === null && range.max === null) return true;
-        if (value === null) return false;
-        if (range.min !== null && value < range.min) return false;
-        return range.max === null || value <= range.max;
-    }
-
-    function getFilteredItems() {
-        const query = searchInput.value.trim().toLocaleLowerCase();
-        const valueRange = readRange("filter-value-min", "filter-value-max");
-        const rapRange = readRange("filter-rap-min", "filter-rap-max");
-        const priceRange = readRange("filter-best-price-min", "filter-best-price-max");
-        const copiesRange = readRange("filter-available-copies-min", "filter-available-copies-max");
-
-        return items.filter(function (item) {
-            const searchableText = [item.name || "", item.id || "", item.creatorName || ""]
-                .join(" ")
-                .toLocaleLowerCase();
-            if (query && !searchableText.includes(query)) return false;
-            if (selectedTypes.size && !selectedTypes.has(String(item.assetType))) return false;
-            if (!withinRange(itemValue(item), valueRange)) return false;
-            if (!withinRange(itemRap(item), rapRange)) return false;
-            if (!withinRange(itemPrice(item), priceRange)) return false;
-            if (!withinRange(availableCopies(item), copiesRange)) return false;
-            return true;
-        }).sort(compareItems);
-    }
-
-    function renderPagination(container, totalPages) {
-        container.replaceChildren();
-        if (totalPages <= 1) return;
-
-        function addPageButton(label, page, disabled, active) {
-            const button = document.createElement("button");
-            button.type = "button";
-            button.textContent = label;
-            button.disabled = disabled;
-            if (active) button.classList.add("active");
-            if (active) button.setAttribute("aria-current", "page");
-            button.addEventListener("click", function () {
-                currentPage = page;
-                render();
-            });
-            container.appendChild(button);
+        case "value_ascending":
+          return (itemValueNum(a) ?? Infinity) - (itemValueNum(b) ?? Infinity);
+        case "rap_ascending":
+          return (itemRap(a) ?? Infinity) - (itemRap(b) ?? Infinity);
+        case "rap_descending":
+          return (itemRap(b) ?? -Infinity) - (itemRap(a) ?? -Infinity);
+        case "best_price_ascending":
+          return (itemPrice(a) ?? Infinity) - (itemPrice(b) ?? Infinity);
+        case "best_price_descending":
+          return (itemPrice(b) ?? -Infinity) - (itemPrice(a) ?? -Infinity);
+        case "available_copies_ascending":
+          return (availableCopies(a) ?? Infinity) - (availableCopies(b) ?? Infinity);
+        case "available_copies_descending":
+          return (availableCopies(b) ?? -Infinity) - (availableCopies(a) ?? -Infinity);
+        case "bc_copies_ascending":
+        case "bc_copies_descending":
+          return 0;
+        case "value_descending":
+        default: {
+          var va = itemValueNum(a), vb = itemValueNum(b);
+          if (va !== null && vb !== null && va !== vb) return vb - va;
+          return (itemRap(b) ?? -Infinity) - (itemRap(a) ?? -Infinity);
         }
+      }
+    });
+    return list;
+  }
 
-        function addArrowButton(direction, page, disabled, label) {
-            const button = document.createElement("button");
-            button.type = "button";
-            button.className = "catalog-pagination-arrow";
-            button.disabled = disabled;
-            button.setAttribute("aria-label", label);
-            button.innerHTML = direction === "previous"
-                ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>'
-                : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
-            button.addEventListener("click", function () {
-                currentPage = page;
-                render();
-            });
-            container.appendChild(button);
-        }
+  function statRow(item, label, value) {
+    return (
+      '<a class="gen_items_slider_stat_row" href="/item/' + item.id + '/">' +
+        '<div class="gen_items_slider_stat_header">' + label + '</div>' +
+        '<div class="gen_items_slider_stat_data">' + value + '</div>' +
+      '</a>'
+    );
+  }
 
-        addArrowButton("previous", Math.max(1, currentPage - 1), currentPage === 1, "Previous page");
-        let visiblePages;
-        if (totalPages <= 7) {
-            visiblePages = Array.from({ length: totalPages }, function (_, index) { return index + 1; });
-        } else if (currentPage <= 5) {
-            visiblePages = [1, 2, 3, 4, 5, "ellipsis", totalPages];
-        } else if (currentPage >= totalPages - 4) {
-            visiblePages = [1, "ellipsis", totalPages - 4, totalPages - 3, totalPages - 2, totalPages - 1, totalPages];
+    function cardHtml(item) {
+    var id = item.id;
+    var name = item.name || ("Asset #" + id);
+    var thumb = (typeof item.thumbnailUrl === "string" && item.thumbnailUrl.trim())
+      ? item.thumbnailUrl
+      : ("/static/thumbs/" + id + ".png");
+
+    return (
+      '<div class="mix_item" role="listitem">' +
+        '<div class="gen_items_slider_card shift_up_sm">' +
+          '<div class="gen_items_slider_card_container shadow_sm_25">' +
+            '<div class="gen_items_slider_title_container">' +
+              '<a class="gen_items_slider_title" href="/item/' + id + '/" ' +
+                'data-toggle="tooltip" data-placement="top" title="' + esc(name) + '">' +
+                esc(name) +
+              '</a>' +
+            '</div>' +
+            '<a href="/item/' + id + '/">' +
+              '<div class="gen_items_slider_main_image_container position-relative">' +
+                '<img class="gen_items_slider_card_main_image" src="' + esc(thumb) + '" alt="' + esc(name) + '" width="110" height="110" loading="lazy">' +
+              '</div>' +
+            '</a>' +
+            '<div class="gen_items_slider_info_section">' +
+              statRow(item, "Price", metricText(itemPrice(item))) +
+              statRow(item, "RAP", metricText(itemRap(item))) +
+              statRow(item, "Value", itemValueText(item)) +
+              statRow(item, "Available", metricText(availableCopies(item))) +
+              '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+
+  function initTooltips() {
+    if (window.jQuery && window.jQuery.fn && window.jQuery.fn.tooltip) {
+      window.jQuery('.tooltip').remove();
+      window.jQuery('[data-toggle="tooltip"]').tooltip({
+        container: 'body',
+        trigger: 'hover',
+        boundary: 'window'
+      });
+    }
+  }
+
+  function render() {
+    var container = document.getElementById("catalog-mix-container");
+    if (!container) return;
+    var items = sortItems(filterItems(getItems())).slice(0, 30);
+    if (!items.length) {
+      container.innerHTML = '<div style="width:100%;color:#9aa6af;padding:20px;">No limited items match these filters.</div>';
+      return;
+    }
+    container.innerHTML = items.map(cardHtml).join("");
+    initTooltips();
+  }
+
+  function fetchDataIfNeeded() {
+    if (getItems().length > 0) {
+      render();
+      return;
+    }
+    fetch("/data/limited_items.json", { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        window.HEXIUM_LIMITED_ITEM_SNAPSHOT = data;
+        render();
+      })
+      .catch(function (err) {
+        console.error("Could not fetch limited items:", err);
+        var c = document.getElementById("catalog-mix-container");
+        if (c) c.innerHTML = '<div style="width:100%;color:#9aa6af;padding:20px;">Failed to load limited items.</div>';
+      });
+  }
+
+  function bind() {
+    var search = document.getElementById("filter-textbox-search");
+    if (search && !search.dataset.bound) {
+      search.dataset.bound = "1";
+      search.addEventListener("input", function () { state.search = search.value || ""; render(); });
+    }
+
+    document.querySelectorAll('[data-dropdown="sort_type"]').forEach(function (el) {
+      if (el.dataset.bound) return;
+      el.dataset.bound = "1";
+      el.addEventListener("click", function (e) {
+        e.preventDefault();
+        state.sort = el.getAttribute("data-field") || "value_descending";
+        var label = document.getElementById("sort-type-dropdown-text");
+        if (label) label.textContent = el.textContent.trim();
+        var menu = el.closest(".dropdown-menu");
+        if (menu) menu.classList.remove("show");
+        var btn = menu && menu.parentElement ? menu.parentElement.querySelector('[data-toggle="dropdown"]') : null;
+        if (btn) btn.setAttribute("aria-expanded", "false");
+        render();
+      });
+    });
+
+    document.querySelectorAll('[id^="filter-button-asset-types-"]').forEach(function (btn) {
+      var at = TYPE_MAP[btn.id];
+      if (at === undefined || btn.dataset.bound) return;
+      btn.dataset.bound = "1";
+      btn.addEventListener("click", function () {
+        if (state.assetTypes.has(at)) {
+          state.assetTypes.delete(at);
+          btn.classList.remove("active");
+          btn.setAttribute("aria-pressed", "false");
         } else {
-            visiblePages = [1, "ellipsis", currentPage - 1, currentPage, currentPage + 1, "ellipsis", totalPages];
+          state.assetTypes.add(at);
+          btn.classList.add("active");
+          btn.setAttribute("aria-pressed", "true");
         }
-        visiblePages.forEach(function (page) {
-            if (page === "ellipsis") {
-                const jumpButton = document.createElement("button");
-                jumpButton.type = "button";
-                jumpButton.textContent = "\u2026";
-                jumpButton.title = "Choose a page";
-                jumpButton.setAttribute("aria-label", "Choose a page");
-                jumpButton.addEventListener("click", function () {
-                    const picker = document.createElement("input");
-                    picker.className = "catalog-page-picker";
-                    picker.type = "number";
-                    picker.min = "1";
-                    picker.max = String(totalPages);
-                    picker.step = "1";
-                    picker.value = String(currentPage);
-                    picker.title = "Enter a page number";
-                    picker.setAttribute("aria-label", "Go to page");
-                    picker.addEventListener("keydown", function (event) {
-                        if (event.key === "Enter") {
-                            event.preventDefault();
-                            goToEnteredPage();
-                        } else if (event.key === "Escape") {
-                            renderPagination(container, totalPages);
-                        }
-                    });
-                    picker.addEventListener("change", goToEnteredPage);
-                    function goToEnteredPage() {
-                        const requestedPage = Number(picker.value);
-                        if (!Number.isInteger(requestedPage) || requestedPage < 1 || requestedPage > totalPages) {
-                            picker.value = String(currentPage);
-                            return;
-                        }
-                        currentPage = requestedPage;
-                        render();
-                    }
-                    jumpButton.replaceWith(picker);
-                    picker.focus();
-                    picker.select();
-                });
-                container.appendChild(jumpButton);
-            } else {
-                addPageButton(String(page), page, false, page === currentPage);
-            }
+        render();
+      });
+    });
+
+    function bindToggle(prefix, set) {
+      document.querySelectorAll('[id^="' + prefix + '"]').forEach(function (btn) {
+        if (btn.dataset.bound) return;
+        btn.dataset.bound = "1";
+        var key = btn.id.slice(prefix.length);
+        btn.addEventListener("click", function () {
+          if (set.has(key)) {
+            set.delete(key);
+            btn.classList.remove("active");
+            btn.setAttribute("aria-pressed", "false");
+          } else {
+            set.add(key);
+            btn.classList.add("active");
+            btn.setAttribute("aria-pressed", "true");
+          }
+          render();
         });
-        addArrowButton("next", Math.min(totalPages, currentPage + 1), currentPage === totalPages, "Next page");
+      });
     }
 
-    function render() {
-        const matches = getFilteredItems();
-        const totalPages = Math.max(1, Math.ceil(matches.length / pageSize));
-        currentPage = Math.min(currentPage, totalPages);
-        const start = (currentPage - 1) * pageSize;
-        const visibleItems = matches.slice(start, start + pageSize);
+    bindToggle("filter-button-demand-", state.demands);
+    bindToggle("filter-button-trend-", state.trends);
+    bindToggle("filter-button-categories-", state.categories);
 
-        resultCount.textContent = matches.length
-            ? "Showing " + (start + 1).toLocaleString() + "-" + (start + visibleItems.length).toLocaleString() +
-              " of " + matches.length.toLocaleString() + " limited items"
-            : "No limited items match these filters.";
-        resultsContainer.replaceChildren();
-        visibleItems.forEach(function (item) {
-            resultsContainer.appendChild(createCard(item));
-        });
-        renderPagination(document.getElementById("catalog-pagination-top"), totalPages);
-        renderPagination(document.getElementById("catalog-pagination-bottom"), totalPages);
-    }
-
-    document.querySelectorAll("[data-filter-toggle]").forEach(function (button) {
-        button.addEventListener("click", function () {
-            const panel = document.getElementById(button.getAttribute("data-filter-toggle"));
-            const expanded = !panel.classList.contains("show");
-            panel.classList.toggle("show", expanded);
-            button.setAttribute("aria-expanded", String(expanded));
-        });
+    ["filter-min-value","filter-max-value","filter-min-rap","filter-max-rap","filter-min-price","filter-max-price","filter-min-avail","filter-max-avail","filter-min-premium","filter-max-premium"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el && !el.dataset.bound) {
+        el.dataset.bound = "1";
+        el.addEventListener("input", render);
+        el.addEventListener("change", render);
+      }
     });
 
-    const sortButton = document.getElementById("catalog-sort-toggle");
-    const sortMenu = document.getElementById("catalog-sort-menu");
-    sortButton.addEventListener("click", function (event) {
-        event.stopPropagation();
-        const expanded = !sortMenu.classList.contains("show");
-        sortMenu.classList.toggle("show", expanded);
-        sortButton.setAttribute("aria-expanded", String(expanded));
-    });
-    document.querySelectorAll("[data-sort]").forEach(function (option) {
-        option.addEventListener("click", function () {
-            if (option.disabled) return;
-            sortBy = option.getAttribute("data-sort");
-            document.getElementById("catalog-sort-label").textContent = option.textContent;
-            document.querySelectorAll("[data-sort]").forEach(function (sortOption) {
-                sortOption.classList.toggle("active", sortOption === option);
-            });
+    fetchDataIfNeeded();
+    setTimeout(fetchDataIfNeeded, 250);
+  }
 
-            updateMetricFilterAvailability();
-            sortMenu.classList.remove("show");
-            sortButton.setAttribute("aria-expanded", "false");
-            currentPage = 1;
-            render();
-        });
-    });
-
-    document.addEventListener("click", function (event) {
-        if (!sortMenu.contains(event.target) && event.target !== sortButton) {
-            sortMenu.classList.remove("show");
-            sortButton.setAttribute("aria-expanded", "false");
-        }
-    });
-    document.addEventListener("keydown", function (event) {
-        if (event.key === "Escape") {
-            sortMenu.classList.remove("show");
-            sortButton.setAttribute("aria-expanded", "false");
-        }
-    });
-
-    document.querySelectorAll("[data-type-filter]").forEach(function (button) {
-        button.addEventListener("click", function () {
-            const type = button.getAttribute("data-type-filter");
-            if (selectedTypes.has(type)) {
-                selectedTypes.delete(type);
-                button.classList.remove("active");
-                button.setAttribute("aria-pressed", "false");
-            } else {
-                selectedTypes.add(type);
-                button.classList.add("active");
-                button.setAttribute("aria-pressed", "true");
-            }
-            currentPage = 1;
-            render();
-        });
-    });
-
-    const filterInputs = [
-        "catalog-search",
-        "filter-value-min",
-        "filter-value-max",
-        "filter-rap-min",
-        "filter-rap-max",
-        "filter-best-price-min",
-        "filter-best-price-max",
-        "filter-available-copies-min",
-        "filter-available-copies-max",
-    ];
-    filterInputs.forEach(function (id) {
-        const input = document.getElementById(id);
-        input.addEventListener("input", function () {
-            currentPage = 1;
-            render();
-        });
-        input.addEventListener("change", function () {
-            currentPage = 1;
-            render();
-        });
-    });
-
-    updateMetricFilterAvailability();
-    render();
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bind);
+  else bind();
 })();

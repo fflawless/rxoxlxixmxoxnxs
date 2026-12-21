@@ -1,228 +1,144 @@
 (function () {
-    "use strict";
+  "use strict";
 
-    let modalPromise;
-    let dataPromise;
-    let rendererPromise;
-    let lastTrigger;
-    let backdrop;
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (m) {
+      return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[m];
+    });
+  }
 
-    function loadScript(src) {
-        return new Promise(function (resolve, reject) {
-            const script = document.createElement("script");
-            script.src = src;
-            script.onload = resolve;
-            script.onerror = function () {
-                reject(new Error("Could not load " + src));
-            };
-            document.body.appendChild(script);
-        });
+  function getItems() {
+    var snap = window.HEXIUM_LIMITED_ITEM_SNAPSHOT;
+    var res = snap && snap.apis && snap.apis.hexium_limited_items;
+    if (res && Array.isArray(res.items)) return res.items;
+    return [];
+  }
+
+  function bestPrice(item) {
+    var vals = [item.lowestPrice, item.price];
+    for (var i = 0; i < vals.length; i++) {
+      var v = vals[i];
+      if (v === null || v === undefined || v === "") continue;
+      var n = Number(v);
+      if (Number.isFinite(n) && n > 0 && n < 100000000) return n.toLocaleString();
     }
+    return "-";
+  }
 
-    function ensureSnapshot() {
-        if (
-            window.HEXIUM_LIMITED_ITEM_SNAPSHOT &&
-            window.HEXIUM_LIMITED_ITEM_SNAPSHOT.apis &&
-            window.HEXIUM_LIMITED_ITEM_SNAPSHOT.apis.hexium_limited_items
-        ) {
-            return Promise.resolve();
-        }
-        if (!dataPromise) {
-            dataPromise = loadScript("/data/limited_items.js").then(function () {
-                if (
-                    !window.HEXIUM_LIMITED_ITEM_SNAPSHOT ||
-                    !window.HEXIUM_LIMITED_ITEM_SNAPSHOT.apis ||
-                    !window.HEXIUM_LIMITED_ITEM_SNAPSHOT.apis.hexium_limited_items
-                ) {
-                    throw new Error("The bundled limited-item API snapshot is invalid.");
-                }
-            });
-        }
-        return dataPromise;
-    }
+  function renderGlobalSearch() {
+    var input = document.getElementById("global_item_search_textbox");
+    var container = document.querySelector(".global_item_search_mix_container");
+    if (!container) return;
 
-    function ensureModal() {
-        const existingModal = document.getElementById("search_modal");
-        if (existingModal) return Promise.resolve(existingModal);
-        if (!modalPromise) {
-            modalPromise = fetch("/", { cache: "no-cache" })
-                .then(function (response) {
-                    if (!response.ok) {
-                        throw new Error("Homepage returned HTTP " + response.status);
-                    }
-                    return response.text();
-                })
-                .then(function (html) {
-                    const homepage = new DOMParser().parseFromString(html, "text/html");
-                    const modal = homepage.querySelector("#search_modal");
-                    if (!modal) {
-                        throw new Error("Could not find the homepage search window.");
-                    }
-                    Array.from(homepage.querySelectorAll("style"))
-                        .map(function (style) {
-                            return style.textContent || "";
-                        })
-                        .filter(function (css) {
-                            return css.includes(".global_search_tab_icon_svg");
-                        })
-                        .forEach(function (css) {
-                            const style = document.createElement("style");
-                            style.textContent = css;
-                            document.head.appendChild(style);
-                        });
-                    const importedModal = document.importNode(modal, true);
-                    document.body.appendChild(importedModal);
-                    return importedModal;
-                });
-        }
-        return modalPromise;
-    }
+    var q = (input && input.value || "").trim().toLowerCase();
+    var items = getItems();
 
-    function selectTab(modal, tabLink) {
-        const href = tabLink.getAttribute("href");
-        if (!href || href.charAt(0) !== "#") return;
-        const pane = modal.querySelector(href);
-        if (!pane) return;
+    container.style.display = "grid";
+    container.style.gridTemplateColumns = "repeat(auto-fill, minmax(140px, 1fr))";
+    container.style.gap = "10px";
+    container.style.minHeight = "300px";
 
-        modal.querySelectorAll(".nav-tabs .nav-link").forEach(function (link) {
-            link.classList.toggle("active", link === tabLink);
-            link.setAttribute("aria-selected", String(link === tabLink));
-        });
-        modal.querySelectorAll(".tab-content > .tab-pane").forEach(function (tabPane) {
-            tabPane.classList.toggle("active", tabPane === pane);
-        });
-    }
-
-    function closeModal(modal) {
-        modal.classList.remove("show");
-        modal.style.display = "none";
-        modal.setAttribute("aria-hidden", "true");
-        modal.removeAttribute("aria-modal");
-        document.body.classList.remove("modal-open");
-        if (backdrop) {
-            backdrop.remove();
-            backdrop = null;
-        }
-        if (lastTrigger && typeof lastTrigger.focus === "function") {
-            lastTrigger.focus();
-        }
-    }
-
-    function bindModal(modal) {
-        if (modal.dataset.siteSearchBound === "true") return;
-        modal.dataset.siteSearchBound = "true";
-
-        const allowedTabs = ["#global_items_search_tab_pane", "#global_players_search_tab_pane"];
-        modal.querySelectorAll(".nav-tabs .nav-item").forEach(function (tab) {
-            const link = tab.querySelector("a[href]");
-            if (!link || allowedTabs.indexOf(link.getAttribute("href")) === -1) {
-                tab.remove();
-            }
-        });
-        modal.querySelectorAll(".tab-content > .tab-pane").forEach(function (pane) {
-            if (allowedTabs.indexOf("#" + pane.id) === -1) pane.remove();
-        });
-
-        const firstTab = modal.querySelector(".nav-tabs a[href^=\"#global_\"]");
-        if (firstTab) selectTab(modal, firstTab);
-
-        modal.querySelectorAll(".nav-tabs a[href^=\"#global_\"]").forEach(function (tabLink) {
-            tabLink.removeAttribute("data-toggle");
-            tabLink.addEventListener("click", function (event) {
-                event.preventDefault();
-                selectTab(modal, tabLink);
-            });
-        });
-
-        modal.querySelectorAll("[data-dismiss=\"modal\"]").forEach(function (button) {
-            button.removeAttribute("data-dismiss");
-            button.addEventListener("click", function (event) {
-                event.preventDefault();
-                closeModal(modal);
-            });
-        });
-
-        modal.addEventListener("click", function (event) {
-            if (event.target === modal) closeModal(modal);
-        });
-    }
-
-    function openSiteSearch(trigger) {
-        lastTrigger = trigger || document.activeElement;
-        return ensureModal()
-            .then(function (modal) {
-                bindModal(modal);
-                return ensureSnapshot().then(function () {
-                    if (!rendererPromise) {
-                        rendererPromise = loadScript("/js/limited_search.js");
-                    }
-                    return rendererPromise.then(function () {
-                        modal.style.display = "block";
-                        modal.classList.add("show");
-                        modal.removeAttribute("aria-hidden");
-                        modal.setAttribute("aria-modal", "true");
-                        document.body.classList.add("modal-open");
-                        if (!backdrop) {
-                            backdrop = document.createElement("div");
-                            backdrop.className = "modal-backdrop fade show";
-                            backdrop.addEventListener("click", function () {
-                                closeModal(modal);
-                            });
-                            document.body.insertBefore(backdrop, modal);
-                        }
-                        const searchInput = modal.querySelector("#global_item_search_textbox");
-                        if (searchInput) searchInput.focus();
-                    });
-                });
-            });
-    }
-
-    function bindSearchTriggers(root) {
-        const triggers = root.querySelectorAll(
-            '[onclick*="show_global_search_modal"], [data-site-search-trigger]'
-        );
-        triggers.forEach(function (trigger) {
-            trigger.removeAttribute("onclick");
-            trigger.setAttribute("data-site-search-trigger", "");
-            trigger.setAttribute("role", "button");
-            trigger.setAttribute("tabindex", "0");
-            trigger.setAttribute("aria-label", "Search limited items");
-        });
-    }
-
-    bindSearchTriggers(document);
-    new MutationObserver(function (mutations) {
-        mutations.forEach(function (mutation) {
-            mutation.addedNodes.forEach(function (node) {
-                if (node.nodeType === Node.ELEMENT_NODE) {
-                    bindSearchTriggers(node);
-                }
-            });
-        });
-    }).observe(document.body, { childList: true, subtree: true });
-
-    document.addEventListener("click", function (event) {
-        const trigger = event.target.closest("[data-site-search-trigger]");
-        if (!trigger) return;
-        event.preventDefault();
-        openSiteSearch(trigger).catch(function (error) {
-            console.error("Could not open limited-item search.", error);
-        });
+    var matches = items.filter(function (it) {
+      if (!q) return true;
+      var hay = [it.name || "", it.id || "", it.creatorName || "", it.acronym || ""].join(" ").toLowerCase();
+      return hay.indexOf(q) !== -1;
     });
 
-    document.addEventListener("keydown", function (event) {
-        const trigger = event.target.closest("[data-site-search-trigger]");
-        if (trigger && (event.key === "Enter" || event.key === " ")) {
-            event.preventDefault();
-            openSiteSearch(trigger).catch(function (error) {
-                console.error("Could not open limited-item search.", error);
-            });
-        }
-        if (event.key === "Escape") {
-            const modal = document.getElementById("search_modal");
-            if (modal && modal.classList.contains("show")) closeModal(modal);
-        }
+    matches.sort(function (a, b) {
+      return (Number(b.rap) || 0) - (Number(a.rap) || 0);
     });
 
-    window.openSiteSearch = openSiteSearch;
+    matches = matches.slice(0, 36);
+
+    if (!matches.length) {
+      container.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#9aa6af;padding:24px;">No limited items found.</div>';
+      return;
+    }
+
+    container.innerHTML = matches.map(function (item) {
+      var id = item.id;
+      var name = item.name || ("Asset #" + id);
+      var thumb = (typeof item.thumbnailUrl === "string" && item.thumbnailUrl.trim())
+        ? item.thumbnailUrl
+        : ("/static/thumbs/" + id + ".png");
+      var isUnique = Array.isArray(item.itemRestrictions) && item.itemRestrictions.indexOf("LimitedUnique") !== -1;
+      var badgeCls = isUnique ? "item_card_limited_u_icon_container svg_limited_u_icon" : "item_card_limited_icon_container svg_limited_icon";
+      return (
+        '<div class="gen_items_slider_card shift_up_sm">' +
+          '<div class="gen_items_slider_card_container shadow_sm_25">' +
+            '<div class="gen_items_slider_title_container">' +
+              '<a class="gen_items_slider_title" href="/item/' + id + '/" title="' + esc(name) + '">' + esc(name) + '</a>' +
+            '</div>' +
+            '<a href="/item/' + id + '/">' +
+              '<div class="gen_items_slider_main_image_container position-relative">' +
+                '<img class="gen_items_slider_card_main_image" src="' + esc(thumb) + '" alt="' + esc(name) + '" width="110" height="110">' +
+                '<div class="' + badgeCls + '" title="' + (isUnique ? "Limited Unique" : "Limited") + '"></div>' +
+              '</div>' +
+            '</a>' +
+            '<div class="gen_items_slider_info_section">' +
+              '<a class="gen_items_slider_stat_row" href="/item/' + id + '/">' +
+                '<div class="gen_items_slider_stat_header">RAP</div>' +
+                '<div class="gen_items_slider_stat_data">' + (item.rap != null ? Number(item.rap).toLocaleString() : "-") + '</div>' +
+              '</a>' +
+              '<a class="gen_items_slider_stat_row" href="/item/' + id + '/">' +
+                '<div class="gen_items_slider_stat_header">Best Price</div>' +
+                '<div class="gen_items_slider_stat_data">' + bestPrice(item) + '</div>' +
+              '</a>' +
+            '</div>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join("");
+  }
+
+  window.show_global_search_modal = function () {
+    var modal = document.getElementById("search_modal");
+    if (!modal) return;
+    if (window.jQuery && window.jQuery.fn && window.jQuery.fn.modal) {
+      window.jQuery("#search_modal").modal("show");
+    } else {
+      modal.style.display = "block";
+      modal.classList.add("show");
+    }
+    setTimeout(renderGlobalSearch, 50);
+  };
+
+  function bindSearch() {
+    var input = document.getElementById("global_item_search_textbox");
+    var clearBtn = document.getElementById("global_item_search_textbox_clear");
+
+    if (input && !input.dataset.searchBound) {
+      input.dataset.searchBound = "1";
+      input.addEventListener("input", renderGlobalSearch);
+      input.addEventListener("keyup", renderGlobalSearch);
+      input.addEventListener("focus", renderGlobalSearch);
+    }
+    if (clearBtn && !clearBtn.dataset.searchBound) {
+      clearBtn.dataset.searchBound = "1";
+      clearBtn.addEventListener("click", function () {
+        if (input) input.value = "";
+        renderGlobalSearch();
+      });
+    }
+  }
+
+  function boot() {
+    bindSearch();
+    // If snapshot isn't loaded yet, fetch JSON and inject
+    if (!getItems().length) {
+      fetch("/data/limited_items.json", { cache: "no-store" })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          window.HEXIUM_LIMITED_ITEM_SNAPSHOT = data;
+          renderGlobalSearch();
+        })
+        .catch(function () {});
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
 })();
