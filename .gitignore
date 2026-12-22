@@ -7,4 +7,10 @@ csrf.txt
 static/thumbs/
 fetcher.log
 __pycache__/
-*.pyc
+*.pyccookies.env
+api.log
+debug.txt
+
+cookies.env
+api.log
+debug.txt
