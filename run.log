@@ -1,0 +1,56 @@
+nohup: ignoring input
+2026-12-23 12:48:49 INFO initial full sync 1..2000 starting
+2026-12-23 12:48:49 INFO HTTP server on http://0.0.0.0:3000
+2026-12-23 12:48:49 INFO watcher online — cycle=20s max_id=2000 known=246 limiteds=19
+2026-12-23 12:49:19 ERROR watcher cycle error: database is locked
+Traceback (most recent call last):
+  File "/workspaces/rollomons/run.py", line 171, in watcher_loop
+    fetch_resale_for(iid)
+    ~~~~~~~~~~~~~~~~^^^^^
+  File "/workspaces/rollomons/run.py", line 63, in fetch_resale_for
+    srv.save_resale_stats(con, item, resale)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "/workspaces/rollomons/api_server.py", line 225, in save_resale_stats
+    db.upsert_price_point(con, item_id, p["date"], v)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspaces/rollomons/db.py", line 135, in upsert_price_point
+    con.execute(
+    ~~~~~~~~~~~^
+        "INSERT OR REPLACE INTO price_points(item_id, date, value) VALUES (?,?,?)",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        (item_id, date, float(value)),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+sqlite3.OperationalError: database is locked
+2026-12-23 12:49:25 INFO initial full sync done
+2026-12-23 12:50:15 INFO search found 8 new ids: [261, 262, 267, 268, 269, 274, 275, 301]
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 58344)
+Traceback (most recent call last):
+  File "/home/codespace/.python/current/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/codespace/.python/current/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/codespace/.python/current/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/home/codespace/.python/current/lib/python3.14/http/server.py", line 496, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/codespace/.python/current/lib/python3.14/http/server.py", line 484, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/workspaces/rollomons/api_server.py", line 485, in do_GET
+    self.send_json(200, {"item": item})
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/workspaces/rollomons/api_server.py", line 435, in send_json
+    self.wfile.write(body)
+    ~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/codespace/.python/current/lib/python3.14/socketserver.py", line 845, in write
+    self._sock.sendall(b)
+    ~~~~~~~~~~~~~~~~~~^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------

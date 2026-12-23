@@ -1,3 +1,4 @@
+cookies.env
 cookies
 .env
 csrf.txt
@@ -6,11 +7,9 @@ csrf.txt
 *.db-shm
 static/thumbs/
 fetcher.log
+api.log
+debug.txt
 __pycache__/
-*.pyccookies.env
-api.log
-debug.txt
-
-cookies.env
-api.log
-debug.txt
+*.pyc
+data/limited_items.js
+data/limited_items.json

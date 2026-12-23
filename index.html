@@ -247,6 +247,14 @@ gtag('config','G-TKLVQSSPSF');
 @media(min-width:768px){#desktop_top_inline_lb{display: block;}}
 
 </style><style>#desktop_bottom_anchor_lb,.na-anchor-bottom{display:none!important;}.page_header_grid{margin-top:24px;}.limited_items_api_status{margin:0 12px 8px;color:#aab2b8;font-size:.8rem;}.limited_item_api_art{height:110px;display:grid;place-items:center;background:linear-gradient(145deg,#22282e,#39434c);}.limited_item_api_art svg{width:54px;height:54px;fill:none;stroke:#89b7d4;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;}.limited_item_api_art img{width:110px;height:110px;object-fit:contain;display:block;}</style><script src="/data/limited_items.js"></script>
+<style id="vanta-gate">.gen_items_slider_outer_container{visibility:hidden !important;}</style>
+<script id="vanta-neutralize">(function(){
+  var hit=false;
+  function clear(o){ try{ if(o && o.apis && o.apis.hexium_limited_items){ o.apis.hexium_limited_items.items=[]; hit=true; } }catch(e){} }
+  clear(window.HEXIUM_LIMITED_ITEM_SNAPSHOT);
+  try{ Object.keys(window).forEach(function(k){ if(/SNAPSHOT/i.test(k) && window[k] && window[k].apis) clear(window[k]); }); }catch(e){}
+  window.__VANTA_NEUTERED__=hit;
+})();</script>
 
 <style id="home-slider-width-fix">
 .gen_items_slider_outer_container .swiper-initialized .swiper-slide {
@@ -608,4 +616,45 @@ if(w>1474&&true){
 <div class="container-fluid px-0" style="max-width:1138px;"><div class="text-center py-1" style="color:#9aa6af;font-size:.8rem;">Copyright © Chrono's 2026. Not affiliated with the Roblox Corporation.</div></div>
 </footer>
 <script src="/js/site_search.js?v=4"></script>
+<script id="vanta-reveal">(function(){
+  var pending=false;
+  function reveal(){
+    pending=false;
+    var cs=document.querySelectorAll('.gen_items_slider_outer_container');
+    for(var i=0;i<cs.length;i++){
+      if(cs[i].querySelector('.gen_items_slider_card')) cs[i].style.setProperty('visibility','visible','important');
+    }
+  }
+  function schedule(){ if(!pending){ pending=true; requestAnimationFrame(reveal); } }
+  new MutationObserver(schedule).observe(document.documentElement,{childList:true,subtree:true});
+  window.addEventListener('load', function(){ reveal(); setTimeout(reveal,600); setTimeout(reveal,1800); });
+})();</script>
+<script id="vanta-swiper-group">
+(function(){
+  function init(){
+    var fixed = new WeakSet();
+    function fix(sw){
+      if (!sw || !sw.params) return;
+      sw.params.slidesPerGroup = 7;
+      sw.params.slidesPerGroupSkip = 0;
+      if (!fixed.has(sw)){
+        fixed.add(sw);
+        ['update','resize','breakpoint'].forEach(function(ev){
+          try { sw.on(ev, function(){ sw.params.slidesPerGroup = 7; sw.params.slidesPerGroupSkip = 0; }); } catch(e){}
+        });
+      }
+    }
+    function scan(){
+      document.querySelectorAll('.swiper').forEach(function(el){
+        if (el.swiper) fix(el.swiper);
+      });
+    }
+    scan();
+    setInterval(scan, 150);
+    new MutationObserver(scan).observe(document.documentElement, { childList:true, subtree:true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
 </body></html>

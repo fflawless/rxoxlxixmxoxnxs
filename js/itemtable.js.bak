@@ -1,0 +1,324 @@
+(function () {
+  'use strict';
+  var COLS = [
+    { key: 'name',       label: 'Item' },
+    { key: 'value',      label: 'Value' },
+    { key: 'rap',        label: 'RAP' },
+    { key: 'best_price', label: 'Best Price' },
+    { key: 'available',  label: 'Avail Copies' },
+    { key: 'sales',      label: 'Sales' },
+    { key: 'favorites',  label: 'Favorites' },
+    { key: 'projected',  label: 'Projected' },
+    { key: 'rare',       label: 'Rare' },
+    { key: 'hype',       label: 'Hype' }
+  ];
+  var PAT = {
+    name: [/^name$/i, /item.?name/i, /^title$/i],
+    value: [/^value$/i, /item.?value/i],
+    rap: [/^rap$/i, /recent.?average/i],
+    best_price: [/^best.?price$/i, /lowest.?price/i, /^price$/i],
+    available: [/avail/i, /copies/i, /supply/i, /stock/i],
+    sales: [/^sales$/i, /sales.?count/i, /total.?sales/i],
+    favorites: [/fav/i],
+    projected: [/project/i],
+    rare: [/^rare$/i, /rarity/i, /rare/i],
+    hype: [/^hype$/i, /hype/i],
+    id: [/^id$/i, /asset.?id/i, /item.?id/i],
+    thumb: [/thumb/i, /image/i, /icon/i]
+  };
+  var state = { items: [], map: {}, view: [], page: 0, length: 25, search: '', sortKey: 'value', sortDir: -1, valuedOnly: false, valueMin: null, valueMax: null };
+
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+
+  function looksLikeItems(arr) {
+    return Array.isArray(arr) && arr.length > 0 && arr[0] && typeof arr[0] === 'object' && !Array.isArray(arr[0]) &&
+      Object.keys(arr[0]).some(function (k) { return /name/i.test(k); });
+  }
+  function looksLikeItemDict(d) {
+    if (!d || typeof d !== 'object' || Array.isArray(d)) return null;
+    var keys = Object.keys(d);
+    if (keys.length < 3) return null;
+    var vals = [];
+    for (var i = 0; i < keys.length; i++) {
+      var v = d[keys[i]];
+      if (v && typeof v === 'object' && !Array.isArray(v)) vals.push(v);
+    }
+    if (vals.length < 3 || vals.length !== keys.length) return null;
+    for (var j = 0; j < vals.length; j++) {
+      var kk = Object.keys(vals[j]); var ok = false;
+      for (var m = 0; m < kk.length; m++) { if (/name/i.test(kk[m])) { ok = true; break; } }
+      if (!ok) return null;
+    }
+    return vals;
+  }
+  function findItemsArray(obj) {
+    if (!obj) return null;
+    try {
+      var p = obj.apis && obj.apis.hexium_limited_items && obj.apis.hexium_limited_items.items;
+      if (looksLikeItems(p)) return p;
+    } catch (e) {}
+    var queue = [obj], seen = 0, dictCand = null;
+    while (queue.length && seen < 4000) {
+      var cur = queue.shift(); seen++;
+      if (!cur || typeof cur !== 'object') continue;
+      if (looksLikeItems(cur)) return cur;
+      if (!dictCand) { var d = looksLikeItemDict(cur); if (d) dictCand = d; }
+      if (Array.isArray(cur)) {
+        var lim = Math.min(cur.length, 80);
+        for (var i = 0; i < lim; i++) queue.push(cur[i]);
+      } else {
+        for (var k in cur) { try { queue.push(cur[k]); } catch (e) {} }
+      }
+    }
+    return dictCand;
+  }
+  function getSnapshot() {
+    try { if (typeof HEXIUM_LIMITED_ITEM_SNAPSHOT !== 'undefined' && HEXIUM_LIMITED_ITEM_SNAPSHOT) return HEXIUM_LIMITED_ITEM_SNAPSHOT; } catch (e) {}
+    try { if (window.HEXIUM_LIMITED_ITEM_SNAPSHOT) return window.HEXIUM_LIMITED_ITEM_SNAPSHOT; } catch (e) {}
+    try {
+      var names = [];
+      for (var k in window) { if (/limited|snapshot/i.test(k)) names.push(k); }
+      for (var i = 0; i < names.length; i++) { try { if (window[names[i]]) return window[names[i]]; } catch (e) {} }
+    } catch (e) {}
+    return null;
+  }
+
+  function mapFields(sample) {
+    var keys = Object.keys(sample), out = {};
+    Object.keys(PAT).forEach(function (key) {
+      out[key] = null;
+      var pats = PAT[key];
+      for (var i = 0; i < pats.length && !out[key]; i++) {
+        for (var j = 0; j < keys.length; j++) {
+          if (pats[i].test(keys[j])) { out[key] = keys[j]; break; }
+        }
+      }
+    });
+    return out;
+  }
+  function numOrNull(v) {
+    if (v === null || v === undefined || v === '') return null;
+    if (typeof v === 'boolean') return v ? 1 : 0;
+    if (typeof v === 'string') v = v.replace(/[$,%\s]/g, '');
+    var n = Number(v);
+    return isFinite(n) ? n : null;
+  }
+  function fmt(v) {
+    if (v === null || v === undefined) return '\u2014';
+    if (typeof v === 'boolean') return v ? 'Yes' : 'No';
+    if (typeof v === 'number') return v.toLocaleString('en-US');
+    return String(v);
+  }
+
+  function normalize(raw) {
+    var o = {};
+    COLS.forEach(function (c) {
+      var k = state.map[c.key];
+      var v = (k && raw[k] !== undefined) ? raw[k] : undefined;
+      if (c.key === 'name') o.name = (v === undefined || v === null) ? 'Unknown' : String(v);
+      else if (c.key === 'rare' && (typeof v === 'boolean' || (typeof v === 'string' && isNaN(Number(v))))) o.rare = v;
+      else o[c.key] = numOrNull(v);
+    });
+    o._id = state.map.id ? raw[state.map.id] : (raw.id !== undefined ? raw.id : null);
+    o._thumb = state.map.thumb ? raw[state.map.thumb] : (raw.thumb || raw.image || '');
+    return o;
+  }
+
+  function pass(it) {
+    if (state.search && it.name.toLowerCase().indexOf(state.search) === -1) return false;
+    if (state.valuedOnly) { if (it.value === null || it.value === undefined || it.value <= 0) return false; }
+    if (state.valueMin !== null) { if (it.value === null || it.value === undefined || it.value < state.valueMin) return false; }
+    if (state.valueMax !== null) { if (it.value === null || it.value === undefined || it.value > state.valueMax) return false; }
+    return true;
+  }
+  function compare(a, b) {
+    var k = state.sortKey, d = state.sortDir;
+    if (k === 'name') return String(a.name).localeCompare(String(b.name)) * d;
+    var av = a[k], bv = b[k];
+    var an = (av === null || av === undefined), bn = (bv === null || bv === undefined);
+    if (an && bn) return 0; if (an) return 1; if (bn) return -1;
+    if (typeof av === 'boolean') av = av ? 1 : 0;
+    if (typeof bv === 'boolean') bv = bv ? 1 : 0;
+    if (typeof av === 'number' && typeof bv === 'number') return (av - bv) * d;
+    return String(av).localeCompare(String(bv)) * d;
+  }
+  function apply() {
+    state.view = state.items.filter(pass).sort(compare);
+    var tp = Math.max(1, Math.ceil(state.view.length / state.length));
+    if (state.page > tp - 1) state.page = tp - 1;
+    if (state.page < 0) state.page = 0;
+    renderTable();
+  }
+
+  function buildHead() {
+    var thead = $('#itemtable_table thead');
+    if (!thead) return;
+    thead.innerHTML = '';
+    var tr = document.createElement('tr');
+    COLS.forEach(function (c) {
+      var th = document.createElement('th');
+      th.className = 'sorting';
+      th.setAttribute('data-key', c.key);
+      th.appendChild(document.createTextNode(c.label));
+      var sp = document.createElement('span'); sp.className = 'sort-icon'; th.appendChild(sp);
+      th.style.cursor = 'pointer';
+      th.addEventListener('click', function () {
+        if (state.sortKey === c.key) state.sortDir = -state.sortDir;
+        else { state.sortKey = c.key; state.sortDir = (c.key === 'name') ? 1 : -1; }
+        apply();
+      });
+      tr.appendChild(th);
+    });
+    thead.appendChild(tr);
+  }
+  function updateSortIcons() {
+    $$('#itemtable_table thead th').forEach(function (th) {
+      var k = th.getAttribute('data-key');
+      th.classList.remove('sorting', 'sorting_asc', 'sorting_desc');
+      if (state.sortKey === k) th.classList.add(state.sortDir === 1 ? 'sorting_asc' : 'sorting_desc');
+      else th.classList.add('sorting');
+    });
+  }
+
+  function renderTable() {
+    var tbody = $('#itemtable_table tbody'); if (!tbody) return;
+    tbody.innerHTML = '';
+    var start = state.page * state.length;
+    var rows = state.view.slice(start, start + state.length);
+    rows.forEach(function (it) {
+      var tr = document.createElement('tr');
+      COLS.forEach(function (c) {
+        var td = document.createElement('td');
+        if (c.key === 'name') {
+          td.className = 'itemtable-name-column';
+          if (it._thumb) {
+            var img = document.createElement('img');
+            img.src = it._thumb; img.loading = 'lazy'; img.alt = '';
+            img.style.cssText = 'width:22px;height:22px;object-fit:contain;background:#3a3f44;border-radius:4px;margin-right:6px;vertical-align:middle;';
+            td.appendChild(img);
+          }
+          var a = document.createElement('a');
+          a.href = (it._id !== null && it._id !== undefined) ? ('/item/' + encodeURIComponent(it._id)) : '#';
+          a.textContent = it.name;
+          a.style.cssText = 'vertical-align:middle;color:#89b7d4;';
+          td.appendChild(a);
+        } else {
+          td.className = 'itemtable-fit-column';
+          td.textContent = fmt(it[c.key]);
+        }
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+    updateSortIcons();
+    renderInfo();
+    renderPagination();
+  }
+  function renderInfo() {
+    var el = $('#itemtable_table_info'); if (!el) return;
+    var total = state.view.length;
+    if (!total) { el.textContent = 'Showing 0 to 0 of 0 entries'; return; }
+    var start = state.page * state.length + 1;
+    var end = Math.min(total, (state.page + 1) * state.length);
+    el.textContent = 'Showing ' + start.toLocaleString('en-US') + ' to ' + end.toLocaleString('en-US') + ' of ' + total.toLocaleString('en-US') + ' entries';
+  }
+  function renderPagination() {
+    var ul = $('#itemtable_table_paginate ul'); if (!ul) return;
+    ul.innerHTML = '';
+    var total = state.view.length;
+    var pages = Math.max(1, Math.ceil(total / state.length));
+    var cur = state.page;
+    function addBtn(text, target, disabled, active) {
+      var li = document.createElement('li');
+      li.className = 'paginate_button page-item' + (disabled ? ' disabled' : '') + (active ? ' active' : '');
+      var a = document.createElement('a');
+      a.className = 'page-link'; a.href = '#'; a.textContent = text;
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        if (disabled) return;
+        state.page = Math.max(0, Math.min(pages - 1, target));
+        renderTable();
+      });
+      li.appendChild(a); ul.appendChild(li);
+    }
+    addBtn('Previous', cur - 1, cur === 0, false);
+    var marks = [];
+    for (var p = 0; p < pages; p++) {
+      if (p === 0 || p === pages - 1 || Math.abs(p - cur) <= 2) marks.push(p);
+      else if (marks.length && marks[marks.length - 1] !== '...') marks.push('...');
+    }
+    marks.forEach(function (m) {
+      if (m === '...') {
+        var li = document.createElement('li');
+        li.className = 'paginate_button page-item disabled';
+        var a = document.createElement('a'); a.className = 'page-link'; a.textContent = '\u2026';
+        li.appendChild(a); ul.appendChild(li);
+      } else addBtn(String(m + 1), m, false, m === cur);
+    });
+    addBtn('Next', cur + 1, cur >= pages - 1, false);
+  }
+
+  function wireToolbar() {
+    var vmin = $('#value_min'), vmax = $('#value_max');
+    function upd() {
+      var a = vmin ? vmin.value.trim() : '';
+      var b = vmax ? vmax.value.trim() : '';
+      state.valueMin = a === '' ? null : (isFinite(Number(a)) ? Number(a) : null);
+      state.valueMax = b === '' ? null : (isFinite(Number(b)) ? Number(b) : null);
+      $$('.itemtable-number-clear').forEach(function (btn) {
+        var t = btn.getAttribute('data-target');
+        var inp = t ? document.getElementById(t) : null;
+        btn.style.display = (inp && inp.value.trim() !== '') ? 'block' : 'none';
+      });
+      state.page = 0; apply();
+    }
+    if (vmin) vmin.addEventListener('input', upd);
+    if (vmax) vmax.addEventListener('input', upd);
+    $$('.itemtable-number-clear').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var t = btn.getAttribute('data-target');
+        var inp = t ? document.getElementById(t) : null;
+        if (inp) { inp.value = ''; upd(); }
+      });
+    });
+    var vt = $('#valued_only_toggle');
+    if (vt) vt.addEventListener('change', function () { state.valuedOnly = vt.checked; state.page = 0; apply(); });
+    var search = $('#itemtable_table_filter input');
+    if (search) search.addEventListener('input', function () { state.search = search.value.trim().toLowerCase(); state.page = 0; apply(); });
+    var sel = $('#itemtable_table_length select');
+    if (sel) sel.addEventListener('change', function () { state.length = Number(sel.value) || 25; state.page = 0; apply(); });
+  }
+
+  function setup(arr) {
+    state.map = mapFields(arr[0]);
+    state.items = arr.map(normalize);
+    console.log('itemtable: mapped fields', JSON.stringify(state.map), 'items', state.items.length);
+    apply();
+  }
+  function showError(msg) {
+    var tb = $('#itemtable_table tbody');
+    if (tb) tb.innerHTML = '<tr><td colspan="' + COLS.length + '" style="color:#aab2b8;">' + msg + '</td></tr>';
+  }
+  function init() {
+    var table = $('#itemtable_table');
+    if (!table) return;
+    if (!table.querySelector('thead')) table.appendChild(document.createElement('thead'));
+    if (!table.querySelector('tbody')) table.appendChild(document.createElement('tbody'));
+    buildHead();
+    wireToolbar();
+    var sel = $('#itemtable_table_length select');
+    if (sel) sel.value = String(state.length);
+
+    var raw = getSnapshot();
+    var arr = raw ? findItemsArray(raw) : null;
+    if (arr && arr.length) { setup(arr); return; }
+    fetch('data/limited_items.json').then(function (r) { return r.json(); }).then(function (j) {
+      var a = findItemsArray(j);
+      if (a && a.length) setup(a); else showError('No item data found.');
+    }).catch(function (e) { console.error('itemtable load failed', e); showError('Failed to load item data.'); });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();

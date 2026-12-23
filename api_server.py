@@ -27,7 +27,7 @@ PORT = int(os.environ.get("PORT", "3000"))
 
 BASE_URL = "https://www.chronorev.com"
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:154.0) Gecko/20100101 Firefox/154.0"
-MAX_ID = int(os.environ.get("ROLLOMONS_MAX_ID", "350"))
+from config import MAX_ID  # was: int(os.environ.get("ROLLOMONS_MAX_ID", "350"))
 PRICE_SENTINEL = 100_000_000.0
 TIMEOUT = 15
 
@@ -263,6 +263,23 @@ def save_resale_stats(con: sqlite3.Connection, item: dict[str, Any], resale: dic
         "volume_24h": vol_24h,
         "sales": sales,
     }
+    try:
+        _lp = None
+        for _k in ("lowestPrice", "lowest_price", "bestPrice", "lowestResalePrice", "lowestSellerPrice"):
+            _v = resale.get(_k)
+            if _v is not None:
+                try:
+                    _f = float(_v)
+                    if 0 < _f < 100_000_000:
+                        _lp = _f
+                        break
+                except Exception:
+                    pass
+        if _lp is not None:
+            con.execute("UPDATE items SET lowest_price = COALESCE(lowest_price, ?) WHERE id = ?", (_lp, item_id))
+    except Exception:
+        pass
+
     db.insert_snapshot(con, item_id, rap, item.get("lowest_price"), sales, stock)
     db.upsert_stats(con, item_id, stats)
 
@@ -352,73 +369,6 @@ FROM items i
 LEFT JOIN item_stats s ON s.item_id = i.id
 """
 
-def format_item(row: sqlite3.Row) -> dict:
-    try:
-        restrictions = json.loads(row["item_restrictions"] or "[]")
-    except Exception:
-        restrictions = []
-
-    price = row["price"]
-    lowest = row["lowest_price"]
-    if lowest is not None and float(lowest) >= PRICE_SENTINEL:
-        lowest = None
-    if price is not None and float(price) >= PRICE_SENTINEL:
-        price = None
-    for_sale = bool(row["for_sale"])
-    if price == 0:
-        price_status = "Free"
-    else:
-        price_status = None
-
-    local_thumb = THUMB_DIR / f"{row['id']}.png"
-    if local_thumb.exists() and local_thumb.stat().st_size > 500:
-        thumb = f"/static/thumbs/{row['id']}.png"
-    else:
-        thumb = row["thumbnail_url"] or None
-        if thumb and thumb.startswith("/static/thumbs/"):
-            thumb = None
-
-    stock = row["stock"]
-    sales = row["sales"] if row["sales"] is not None else (row["item_sales"] or 0)
-
-    return {
-        "id": int(row["id"]),
-        "assetType": row["asset_type"],
-        "name": row["name"],
-        "description": row["description"],
-        "genres": ["All"],
-        "creatorType": "User",
-        "creatorTargetId": 1,
-        "creatorName": row["creator_name"] or "ROBLOX",
-        "offsaleDeadline": None,
-        "itemRestrictions": restrictions,
-        "itemType": "Asset",
-        "saleCount": int(sales),
-        "totalCopies": int(stock) if stock else int(sales),
-        "serialCount": int(stock) if stock else int(sales),
-        "favoriteCount": 0,
-        "isForSale": for_sale,
-        "isOnSale": for_sale,
-        "price": price,
-        "lowestPrice": lowest,
-        "priceStatus": price_status,
-        "unitsAvailableForConsumption": int(stock) if stock and stock > 0 else None,
-        "limited": bool(row["limited"]),
-        "createdAt": row["created_at"],
-        "updatedAt": row["updated_at"],
-        "thumbnailUrl": thumb,
-        "rap": row["rap"],
-        "recentAveragePrice": row["rap"],
-        "rapAfterSale": row["rap"],
-        "value": row["value"] if row["value"] is not None else "Not Assigned",
-        "estimatedValue": row["value"],
-        "projected": row["projected"] or 0,
-        "hype": row["hype"] or 0,
-        "rare": row["rare"] or 0,
-        "stock": stock,
-        "sales": int(sales),
-    }
-
 def db_rows(query: str, params: tuple = ()) -> list[sqlite3.Row]:
     con = sqlite3.connect(DB_PATH, timeout=10)
     con.row_factory = sqlite3.Row
@@ -469,22 +419,6 @@ def get_item(item_id: int) -> dict | None:
     item = format_item(rows[0])
     return attach_chart_data(item_id, item)
 
-
-def get_limited_snapshot() -> dict:
-    rows = db_rows(ITEM_QUERY + " WHERE i.limited = 1 ORDER BY s.rap DESC, i.id ASC")
-    items = [format_item(r) for r in rows]
-    return {
-        "fetched_at": datetime.now(timezone.utc).isoformat(),
-        "apis": {
-            "hexium_limited_items": {
-                "source": "/api/catalog",
-                "search_total": len(items),
-                "total_fetched": len(items),
-                "total_available": len(items),
-                "items": items,
-            }
-        },
-    }
 
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
@@ -616,6 +550,37 @@ class Handler(BaseHTTPRequestHandler):
             target = target / "index.html"
         self.serve_file(target)
 
+
+
+def refresh_all_limited_once() -> int:
+    rows = db_rows("SELECT id FROM items WHERE limited = 1")
+    count = 0
+    for r in rows:
+        iid = int(r["id"])
+        live = fetch_item_details(iid)
+        if not live or not live.get("limited"):
+            continue
+        con = db.init_db()
+        try:
+            db.upsert_item(con, live)
+            resale = fetch_resale(iid)
+            if resale:
+                save_resale_stats(con, live, resale)
+            con.commit()
+            count += 1
+        finally:
+            con.close()
+    return count
+
+
+def _live_refresh_loop() -> None:
+    while True:
+        try:
+            refresh_all_limited_once()
+        except Exception:
+            pass
+        time.sleep(20)
+
 def main():
     con = db.init_db()
     count = con.execute("SELECT COUNT(*) FROM items").fetchone()[0]
@@ -624,6 +589,7 @@ def main():
     if count == 0:
         print("[api] empty DB detected, auto-seeding from Chrono API in background...")
         threading.Thread(target=sync_from_api, daemon=True).start()
+    threading.Thread(target=_live_refresh_loop, daemon=True).start()
     server = ThreadingHTTPServer((HOST, PORT), Handler)
     server.serve_forever()
 

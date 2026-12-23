@@ -20,7 +20,7 @@ import db
 BASE_URL       = "https://www.chronorev.com"
 UA             = "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:154.0) Gecko/20100101 Firefox/154.0"
 TIMEOUT        = 15
-MAX_ID         = int(os.environ.get("ROLLOMONS_MAX_ID", "1000"))
+from config import MAX_ID  # was: int(os.environ.get("ROLLOMONS_MAX_ID", "1000"))
 PASS_DELAY     = int(os.environ.get("ROLLOMONS_PASS_DELAY", "1800"))
 THUMB_BATCH    = 10
 PRICE_SENTINEL = 100_000_000.0

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta http-equiv="Content-Security-Policy" content="block-all-mixed-content">
+<meta name="msapplication-TileColor" content="#242021">
+<meta name="theme-color" content="#242021">
+<title>Roblox Item Table | Rolimon's</title>
+<meta name="description" content="Compare details and statistics for every Roblox limited item all in one table. Best Price, RAP, Available Copies, Premium Copies, Percent Hoarded, and more shown for every item.">
+<link rel="stylesheet" href="https://www.rolimons.com/css/sitecombined2.css">
+<script defer src="https://www.rolimons.com/js/lib/jquery-3.5.1.min.js"></script>
+<script defer src="https://www.rolimons.com/js/lib/bootstrap.bundle-4.6.0.min.js"></script>
+<script defer src="https://www.rolimons.com/js/lib/sweetalert2-8.19.0.all.min.js"></script>
+<script defer src="https://www.rolimons.com/js/playerthumbnails2.js"></script>
+<script defer src="https://www.rolimons.com/js/search13.js"></script>
+<style>
+#page_content_container{display:flex;justify-content:center;align-items:flex-start;max-width:1822px;margin:0 auto;width:100%;}
+#page_content_body{width:100%;max-width:1138px;padding-top:24px;padding-bottom:40px;}
+#left_gutter,#right_gutter{position:sticky;top:24px;margin-top:24px;z-index:1000;display:none;}
+@media(min-width:1475px){#left_gutter,#right_gutter{width:160px;display: block;}}
+@media(min-width:1755px){#left_gutter,#right_gutter{width:300px;}}
+@media(min-width:1795px){#left_gutter,#right_gutter{width:320px;}}
+@media(min-width:1827px){#left_gutter,#right_gutter{width:336px;}}
+</style>
+<style>
+#itemtable_table tbody th, #itemtable_table tbody td {padding: 3px 14px 3px 0px; vertical-align: middle;}
+.sorting, .sorting_disabled {padding: 2px 4px 0 0 !important;}
+.table-sm th {padding: 0.3rem 0.3rem 0.3rem 0;}
+div.dataTables_wrapper div.dataTables_filter input {width: 90px; background-color: #343a40; color: #fff; border: 1px solid rgba(255,255,255,0.08); border-radius: 3px; box-shadow: none;}
+div.dataTables_wrapper div.dataTables_filter input:focus {background-color: #343a40; color: #fff; border-color: rgba(33,150,243,0.8); box-shadow: inset 0 0 0 1px rgba(33,150,243,0.8); outline: 0;}
+@media (min-width: 420px) {div.dataTables_wrapper div.dataTables_filter input {width: 120px;}}
+select {-moz-appearance: none; -webkit-appearance: none;}
+select::-ms-expand {display: none;}
+div.dataTables_wrapper div.dataTables_length select {background-color: #343a40; color: #fff; border: 1px solid rgba(255,255,255,0.08); border-radius: 3px; box-shadow: none; color-scheme: dark; -moz-appearance: auto; -webkit-appearance: auto; appearance: auto;}
+div.dataTables_wrapper div.dataTables_length select:focus {background-color: #343a40; color: #fff; border-color: rgba(33,150,243,0.8); box-shadow: inset 0 0 0 1px rgba(33,150,243,0.8); outline: 0;}
+table.dataTable td {border-top: 0;}
+table.dataTable thead th {background: transparent !important; text-align: left; vertical-align: bottom; border-bottom: 1px solid rgba(0, 0, 0, 0.6); border-top: 0;}
+table.dataTable thead span.sort-icon {display: inline-block; margin-left: 3px; width: 16px; height: 16px;}
+th.sorting {white-space: nowrap;}
+.sorting_disabled {white-space: nowrap;}
+table.dataTable thead th.itemtable-wrap-header {white-space: nowrap; line-height: 1.15;}
+.sort-icon {vertical-align: text-bottom;}
+table.dataTable > thead .sorting:before,
+table.dataTable > thead .sorting_asc:before,
+table.dataTable > thead .sorting_desc:before,
+table.dataTable > thead .sorting_asc_disabled:before,
+table.dataTable > thead .sorting_desc_disabled:before {content: "";}
+table.dataTable > thead .sorting:after,
+table.dataTable > thead .sorting_asc:after,
+table.dataTable > thead .sorting_desc:after,
+table.dataTable > thead .sorting_asc_disabled:after,
+table.dataTable > thead .sorting_desc_disabled:after {content: "";}
+.dataTables_info {font-size: 0.95em; white-space: normal !important;}
+.dataTables_paginate {overflow: hidden;}
+@media (max-width: 420px) {#itemtable_table_paginate > ul > li.paginate_button.page-item > a {padding: 0.2rem 0.5rem; }}
+.itemtable-value-note {font-size: 16px; cursor: help; user-select: none;}
+.itemtable-fit-column {white-space: nowrap;}
+.itemtable-name-column {min-width: 160px; white-space: normal;}
+.itemtable-toolbar {margin-top: 24px; display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px; row-gap: 8px;}
+.itemtable-range-group {display: flex; flex-wrap: wrap; align-items: center; gap: 6px; max-width: 100%;}
+.itemtable-toolbar-button {height: 42px; min-width: 0; display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; white-space: nowrap; border-radius: 3px !important;}
+#colvis-button {min-width: 92px; justify-content: center;}
+.itemtable-range-group > .dropdown > .itemtable-toolbar-button {min-width: 175px;}
+.itemtable-number-label {display: block; font-size: 11px; line-height: 12px; opacity: 0.8; user-select: none;}
+.itemtable-number-input {width: 100%; height: 22px; padding: 0; border: 0; outline: 0; background: transparent; color: inherit; font-size: 14px; line-height: 22px;}
+.itemtable-number-input:focus {outline: 0;}
+.itemtable-number-clear {position: absolute; top: 50%; right: 8px; transform: translateY(-50%); display: none; padding: 0; border: 0; background: transparent; color: #aaa; font-size: 20px; line-height: 20px; cursor: pointer;}
+.itemtable-number-clear:hover {color: #fff;}
+.itemtable-number-control {position: relative; width: 130px; height: 42px; padding: 4px 28px 3px 12px; display: flex; flex-direction: column; justify-content: center; background-color: #343a40; border: 1px solid rgba(255,255,255,0.08); border-radius: 3px; cursor: text;}
+.itemtable-number-control:focus-within {box-shadow: inset 0 0 0 1px rgba(33,150,243,0.8);}
+.itemtable-control-prefix {opacity: 0.7;}
+#colvis-button .dt-down-arrow {display: none !important;}
+.itemtable-toolbar-button.dropdown-toggle::after {display: none !important;}
+.itemtable-toggle-control {padding-left: 9px; padding-right: 9px; cursor: pointer; user-select: none;}
+.itemtable-switch-input {position: absolute; opacity: 0; width: 0; height: 0;}
+.itemtable-switch-slider {position: relative; flex: 0 0 auto; width: 38px; height: 18px; background-color: #6c757d; border-radius: 9px; transition: background-color 80ms ease;}
+.itemtable-switch-slider::before {content: ""; position: absolute; top: 3px; left: 3px; width: 12px; height: 12px; background-color: #ddd; border-radius: 50%; transition: transform 80ms ease, background-color 80ms ease;}
+.itemtable-switch-input:checked + .itemtable-switch-slider {background-color: #2196f3;}
+.itemtable-switch-input:checked + .itemtable-switch-slider::before {transform: translateX(20px); background-color: #fff;}
+@media (max-width: 800px) {
+  .itemtable-toolbar {align-items: flex-start;}
+  .itemtable-range-group {flex: 0 0 100%; width: 100%;}
+  .itemtable-number-control {flex: 1 1 0; width: auto; min-width: 90px;}
+}
+@media (max-width: 480px) {
+  .itemtable-number-control {flex: 1 1 calc(50% - 3px); width: calc(50% - 3px); min-width: 0;}
+}
+.itemtable-number-input::-webkit-outer-spin-button,
+.itemtable-number-input::-webkit-inner-spin-button {-webkit-appearance: none; margin: 0;}
+.itemtable-number-input[type=number] {-moz-appearance: textfield;}
+</style>
+<style>
+#page_background {background-image: linear-gradient(to bottom, rgba(0,0,0,0) 0%, #272b30), url(https://www.rolimons.com/images/rolimons-banner-blurred.webp); opacity: 0.75; background-size: cover; background-position: 50% 10%; pointer-events: none; top: 0px; left: 0; right: 0; width: 100%; height: 750px; position: fixed; z-index: -1;}
+.h1_std {color: #eee; font-size: 1.9rem;}
+@media (min-width: 768px) {.h1_std {font-size: 2rem;}}
+table.dataTable thead .sorting span.sort-icon {background: url('https://www.rolimons.com/images/table-sort-both.webp') no-repeat center right;}
+table.dataTable thead .sorting_asc span.sort-icon {background: url('https://www.rolimons.com/images/table-sort-asc.webp') no-repeat center right;}
+table.dataTable thead .sorting_desc span.sort-icon {background: url('https://www.rolimons.com/images/table-sort-desc.webp') no-repeat center right;}
+.colvis-wrap {display: inline-block; position: relative;}
+.colvis-details {position: relative; display: inline-block; margin: 0;}
+.colvis-details > summary {list-style: none; cursor: pointer;}
+.colvis-details > summary::-webkit-details-marker {display: none;}
+.colvis-menu {position: absolute; top: 100%; left: 0; z-index: 50; background: #343a40; border: 1px solid rgba(255,255,255,0.08); border-radius: 3px; padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; min-width: 170px; white-space: nowrap;}
+.colvis-item {display: flex; align-items: center; gap: 6px; font-size: .9em; color: #dcdfe2; cursor: pointer; margin: 0;}
+.dataTables_paginate .pagination {justify-content: flex-end; margin-bottom: 0;}
+.dataTables_wrapper .dataTables_paginate .paginate_button.page-item.active a.page-link {background: #0084dd; border-color: #0084dd; color: #fff;}
+.itemtable-toolbar .btn {color: #dcdfe2;}
+@media (max-width: 768px) {.navbar-nav .dropdown-menu {position: absolute;} .navbar-nav .nav-link {padding-left: 12px; padding-right: 12px;}}
+@media (min-width: 768px) {.main-navbar-ul {flex: 1; margin: auto !important; display: flex; justify-content: space-evenly;}}
+.navbar_menu_item_outer {text-align: center; min-width: 63px; max-width: 63px;}
+@media (min-width: 768px) {.navbar_menu_item_outer {min-width: 64px;}}
+@media (min-width: 860px) {.navbar_menu_item_outer {min-width: 72px;}}
+.navbar_dropdown_static {position: static;}
+@media (min-width: 768px) {.navbar_dropdown_static {position: relative;}}
+.navbar_menu_item_inner {padding-top: 6px; padding-bottom: 6px;}
+@media (min-width: 768px) {.navbar_menu_item_inner {padding-top: 7px; padding-bottom: 7px;}}
+.navbar_menu_item_title {white-space: nowrap; font-size: 10px; color: #aaa;}
+@media (min-width: 768px) {.navbar_menu_item_title {font-size: 12px; margin: auto 0;}}
+.site_navbar_menu_icon_svg {color: #fff; margin: 0 auto; width: 1.85em; height: 1.85em;}
+@media (min-width: 768px) {.site_navbar_menu_icon_svg {width: 2.25em; height: 2.25em;}}
+.navbar_item_title {font-size: 12px; color: #aaa; margin: auto 0 auto 8px;}
+.dropdown-toggle::after {display: none;}
+.site_navbar_item {display: flex; white-space: nowrap; padding-top: 5px; padding-bottom: 5px;}
+@media (min-width: 768px) {.site_navbar_item {padding-top: 7px; padding-bottom: 7px;}}
+.site_navbar_icon_svg {color: #fff; width: 1.85em; height: 1.85em;}
+@media (min-width: 768px) {
+  .main-navbar-ul > .dropdown:hover > .dropdown-menu {display: block;}
+  .main-navbar-ul > .dropdown > .dropdown-toggle:active {pointer-events: none;}
+}
+#navbarSupportedContent .dropdown-menu {padding: 0; border-radius: 0; border: 0;}
+#navbarSupportedContent > div > div > div.dropdown-menu {z-index: 2000;}
+#navbarSupportedContent .dropdown-menu {margin-top: 0px;}
+</style>
+</head><body>
+<div id="page_background"></div>
+<nav class="navbar navbar-expand-md navbar-dark bg-primary px-2"><a class="navbar-brand d-block d-md-none ml-2" href="/" data-toggle="tooltip" data-placement="bottom" title="Rolimon's" aria-label="Rolimon's"><div style="width: 28px;"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1094 1466.2"><path fill="#0084dd" d="M1094 521.6 0 0v469.5l141-67.4 250 119.2L0 707.8v369.7l815.6 388.7L315 893l779-371.4z"/></svg></div></a><button class="navbar-toggler mr-1 my-1" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button><div class="collapse navbar-collapse" id="navbarSupportedContent" style="max-width: 1200px; margin:auto;"><div class="navbar-nav main-navbar-ul d-flex flex-wrap" style="flex-direction: row;"><div class="nav-item navbar_menu_item_outer align-self-center d-none d-md-block"><a class="navbar-brand p-0" href="/" data-toggle="tooltip" data-placement="bottom" title="Rolimon's" aria-label="Rolimon's"><div style="width: 33px;"> <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1094 1466.2"><path fill="#0084dd" d="M1094 521.6 0 0v469.5l141-67.4 250 119.2L0 707.8v369.7l815.6 388.7L315 893l779-371.4z"/></svg></div></a></div><div class="nav-item navbar_menu_item_outer dropdown"><div class="nav-link dropdown-toggle navbar_menu_item_inner" id="navbarTradingDropdown" data-toggle="dropdown" role="navigation" aria-haspopup="true" aria-expanded="false"><div class="site_navbar_menu_icon_svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" xml:space="preserve" fill-rule="evenodd" clip-rule="evenodd" stroke-linejoin="round" stroke-miterlimit="2"><path d="m23.72 8.1-5.2-5.21v3.9H9.4v2.6h9.12v3.91M5.48 10.7l-5.2 5.2 5.2 5.21v-3.9h9.12v-2.6H5.48V10.7Z" fill-rule="nonzero" fill="currentColor"/></svg></div><div class="navbar_menu_item_title">Trading</div></div><div class="dropdown-menu" aria-labelledby="navbarTradingDropdown"><a class="nav-link site_navbar_item" href="/trades"><span class="site_navbar_icon_svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" transform="rotate(360)"><path d="m10.4 3 1.9-1.8 6.3 6.3-1.8 1.9a2.7 2.7 0 0 0-3.4.3l-.8.8c-.9 1-1 2.3-.3 3.4l-1.9 1.8L8 13.3l-2.8 2.8c-.4.4-3.3 2.7-3.8 2.3s1.9-3.4 2.3-3.8l2.8-2.8-2.4-2.4 1.8-1.9c1 .7 2.5.6 3.4-.3l.8-.8c1-.9 1-2.3.3-3.4z" fill="currentColor"/></svg></span><span class="navbar_item_title">Trade Ads</span></a><a class="nav-link site_navbar_item" href="/valuechanges"><span class="site_navbar_icon_svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" transform="rotate(360)"><path d="m19 8-4 4h3a6 6 0 0 1-6 6 5.9 5.9 0 0 1-2.8-.7l-1.5 1.5A8 8 0 0 0 12 20a8 8 0 0 0 8-8h3M6 12a6 6 0 0 1 6-6c1 0 2 .3 2.8.7l1.5-1.5A8 8 0 0 0 12 4a8 8 0 0 0-8 8H1l4 4 4-4" fill="currentColor"/></svg></span><span class="navbar_item_title">Value Changes</span></a><a class="nav-link site_navbar_item" href="/tradecalculator"><span class="site_navbar_icon_svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" transform="rotate(360)"><path d="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm0 2v4h10V4H7zm0 6v2h2v-2H7zm4 0v2h2v-2h-2zm4 0v2h2v-2h-2zm-8 4v2h2v-2H7zm4 0v2h2v-2h-2zm4 0v2h2v-2h-2zm-8 4v2h2v-2H7zm4 0v2h2v-2h-2zm4 0v2h2v-2h-2z" fill="currentColor"/></svg></span><span class="navbar_item_title">Trade Calculator</span></a><a class="nav-link site_navbar_item" href="/projecteditems"><span class="site_navbar_icon_svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" transform="rotate(360)"><path d="M464 720a48 48 0 1 0 96 0 48 48 0 1 0-96 0zm16-304v184c0 4 4 8 8 8h48c4 0 8-4 8-8V416c0-4-4-8-8-8h-48c-4 0-8 4-8 8zm476 440L540 136c-6-11-17-16-28-16s-22 5-28 16L68 856c-12 21 3 48 28 48h832c25 0 40-27 28-48zm-784-28 340-588 340 588H172z" fill="currentColor"/></svg></span><span class="navbar_item_title">Projected Items</span></a><a class="nav-link site_navbar_item" href="/luckycat"><span class="site_navbar_icon_svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 93 100"><path d="M2.8 58 2 73.7a12.5 12.5 0 0 0 11.9 13h.5A12.5 12.5 0 0 0 27 74.3v-1L25.8 58m62.3-29c-6.4-56.4-26-13.2-26-13.2H38.5c-22.8-42-24.2 16.5-24.2 16.5V35h5.2c19.8-.6 9.7 20.8 9.7 20.8l1.2 9.9c7 9.7 38.8 6.6 47.5 2.5C99 58.8 88 31.5 88.1 29zm-56.7 5.4a2.2 2.2 0 0 1-1.6 0l-.6-.2.3-.2c13.1-6.4 17.2 6.3 17.2 6.3a2.2 2.2 0 0 1-2-1.1c-1.3-2.5-5.3-8-13.3-4.8zm26.7 21.3c-6.6 9.6-11.9 1.7-12.9 0-2.7.5-6.4-.2-11.4-3.7l.6-.1a2.2 2.2 0 0 1 1.7.2c2.5 1.5 10.2 5.6 14-1.4a2.5 2.5 0 0 1 .5-.7c-6.3-4.6-3.1-4.4-3.1-4.4h8.1c3.2 0-1.2 3.1-3.2 4.4a2.1 2.1 0 0 1 .4.6c3.8 7 11.5 3 14 1.5a2.1 2.1 0 0 1 1.7-.3l.5.2c-4.6 3.3-8.2 4.1-10.9 3.7zm14.5-21.3a2.2 2.2 0 0 1-1.6 0c-8-3.1-12 2.3-13.4 4.8a2.2 2.2 0 0 1-1.9 1.2s4-12.8 17.2-6.3l.2.1z" fill="currentColor"/><path d="m84.8 70.2 1.4 6.2a1.2 1.2 0 0 1-.7 1.4c-4.8 2.1-27.5 11-53.6 2.6a1.3 1.3 0 0 1-.8-1.4l1-6.1a1.2 1.2 0 0 1 1.4-1 .9.9 0 0 1 .2 0c5 1.7 23.1 6.8 49.5-2.7a1.2 1.2 0 0 1 1.6.8.8.8 0 0 1 0 .2z" fill="currentColor"/><path fill="currentColor" d="m60.8 94.2-8-10.3-1.2 2.5-.4.7-.6 1.3h1.7l1.8 2.4h-4.6l-1.7 3.1-.1.3 6 7.7-2.1-8 9.2.3zM21.7 38H6.9C3 38 0 41.4 0 45.6a7.5 7.5 0 0 0 5.6 7.5v-6.7h1.2v6.8h7.1v-6.8H15v6.8h7v-6.8h1.2V53a7.5 7.5 0 0 0 5.3-7.4c0-4.2-3-7.6-6.8-7.6z"/></svg></span><span class="navbar_item_title">Lucky Cat</span></a></div></div><div class="nav-item navbar_menu_item_outer dropdown"><div class="nav-link dropdown-toggle navbar_menu_item_inner" id="navbarCatalogDropdown" data-toggle="dropdown" role="navigation" aria-haspopup="true" aria-expanded="false"><div class="site_navbar_menu_icon_svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12" xml:space="preserve" fill-rule="evenodd" clip-rule="evenodd" stroke-linejoin="round" stroke-miterlimit="2"><path d="M4.4 3.9c0-1 .7-1.7 1.6-1.7.9 0 1.6.8 1.6 1.7H4.4Zm-1 0c0-1.5 1.1-2.7 2.6-2.7s2.7 1.2 2.7 2.7h1.6a.5.5 0 0 1 .5.5l-.4 5c0 .8-.8 1.4-1.6 1.4H3.2c-.8 0-1.5-.6-1.6-1.4l-.4-5c0-.3.2-.5.5-.5h1.6Z" fill="currentColor"/></svg></div><div class="navbar_menu_item_title">Catalog</div></div><div class="dropdown-menu" aria-labelledby="navbarCatalogDropdown"><a class="nav-link site_navbar_item" href="/catalog"><span class="site_navbar_icon_svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 62 62" xml:space="preserve" fill-rule="evenodd" clip-rule="evenodd" stroke-linejoin="round" stroke-miterlimit="2"><path d="M4 19.8c3.6-2.9 8.8.6 8.3 5l-2-.5s-.8-2-2.1-2.8c-.7-.5-1.6-.5-2.6.3-3 2.4.6 5.7 3.4 9.1l5.6 7.2 10 12.6 4.2 6.6L23 52 13 39.3 2.8 26.4A5 5 0 0 1 4 19.8Zm43.4 9.3-1.6-1c-3.7-1.7-8-3.4-12.6-4.9l-.8-.2A106.4 106.4 0 0 0 19.5 19l-.8-.2a5.9 5.9 0 0 0-2-.2c-.4 0-.4.2-.4.2l-.9 2.7s2 2.5 15 7c13.2 4.4 16.2 3.6 16.2 3.6l1-2.7s.2-.1-.3-.5Zm-13.8-8.7a205 205 0 0 1 10.1 3.7l3.3-9.8c1-3-9.4-6.4-9.4-6.4S27.2 4.2 26 7.2L22.8 17l10.7 3.3Zm9 25.4S37 55.2 32.5 56c0 0-1.1.5-3.8-7.7-2.6-8.2-1.4-8.5-1.4-8.5 4.2-1.9 14.3 2.6 14.3 2.6l2.8-1s5.6-9.4 10-10.3c0 0 1.2-.5 3.8 7.7s1.4 8.5 1.4 8.5c-4.2 1.9-14.2-2.5-14.2-2.5l-2.8.9Z" fill="currentColor" fill-rule="nonzero"/></svg></span><span class="navbar_item_title">Roblox Limiteds</span></a><a class="nav-link site_navbar_item" href="/itemtable"><span class="site_navbar_icon_svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" transform="rotate(360)"><path d="M4 21h15.9a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2zm0-2v-5h4v5H4zM14 7v5h-4V7h4zM8 7v5H4V7h4zm2 12v-5h4v5h-4zm6 0v-5h3.9v5H16zm3.9-7H16V7h3.9v5z" fill="currentColor"/></svg></span><span class="navbar_item_title">Roblox Limiteds Table</span></a><a class="nav-link site_navbar_item" href="/marketactivity"><span class="site_navbar_icon_svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 799 658" transform="rotate(360)"><path d="M696 490h81c24 0 28 14 11 30L670 639c-10 11-29 11-40 0L511 520c-16-16-12-30 12-30h81V196c-4-41-38-72-80-72-43 0-78 33-80 75v296c-3 62-40 117-92 145-24 12-50 18-79 18s-54-6-78-18c-53-28-91-83-93-146V204H22c-24 0-29-13-12-29L128 56c11-11 30-11 40 0l119 119c17 16 12 29-12 29h-80v291c2 42 35 76 78 76s79-36 79-79V199c3-63 39-116 92-144a178 178 0 0 1 160 0c51 27 87 79 92 140v295z" fill="currentColor"/></svg></span><span class="navbar_item_title">Market Activity</span></a></div></div><div class="nav-item navbar_menu_item_outer dropdown"><div class="nav-link dropdown-toggle navbar_menu_item_inner" id="navbarPlayersDropdown" data-toggle="dropdown" role="navigation" aria-haspopup="true" aria-expanded="false"><div class="site_navbar_menu_icon_svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" xml:space="preserve" fill-rule="evenodd" clip-rule="evenodd" stroke-linejoin="round" stroke-miterlimit="2"><path d="M16.76 12.87c1.5 1.01 2.93 2.23 2.93 4.06v4.15h3.64v-4.15c0-2.38-3.56-3.63-6.57-4.06Z" fill="currentColor"/><circle cx="9" cy="8" r="4" transform="translate(-.31 -1.44) scale(1.09003)" fill="currentColor"/><path d="M15.41 11.64a4.36 4.36 0 1 0-1.45-8.46 6.54 6.54 0 0 1 0 8.2c.46.15.94.26 1.45.26ZM9.5 12.78c-2.91 0-8.83 1.25-8.83 4.15v4.15h17.65v-4.15c0-2.9-5.91-4.15-8.82-4.15Z" fill="currentColor"/></svg></div><div class="navbar_menu_item_title">Players</div></div><div class="dropdown-menu" aria-labelledby="navbarPlayersDropdown"><a class="nav-link site_navbar_item" href="/players"><span class="site_navbar_icon_svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" xml:space="preserve" fill-rule="evenodd" clip-rule="evenodd" stroke-linejoin="round" stroke-miterlimit="2"><path d="M16.76 12.87c1.5 1.01 2.93 2.23 2.93 4.06v4.15h3.64v-4.15c0-2.38-3.56-3.63-6.57-4.06Z" fill="currentColor"/><circle cx="9" cy="8" r="4" transform="translate(-.31 -1.44) scale(1.09003)" fill="currentColor"/><path d="M15.41 11.64a4.36 4.36 0 1 0-1.45-8.46 6.54 6.54 0 0 1 0 8.2c.46.15.94.26 1.45.26ZM9.5 12.78c-2.91 0-8.83 1.25-8.83 4.15v4.15h17.65v-4.15c0-2.9-5.91-4.15-8.82-4.15Z" fill="currentColor"/></svg></span><span class="navbar_item_title">Player Lookup</span></a><a class="nav-link site_navbar_item" href="/leaderboard"><span class="site_navbar_icon_svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" transform="rotate(360)"><path d="M2 2v9c0 1 1 2 2 2h2.2c.4 2 1.7 3.7 4.8 4v2.1c-2.2.2-3 1.3-3 2.6v.3h8v-.3c0-1.3-.8-2.4-3-2.6V17c3.1-.3 4.4-2 4.8-4H20c1 0 2-1 2-2V2h-4c-.9 0-2 1-2 2H8c0-1-1.1-2-2-2H2zm2 2h2v7H4V4zm14 0h2v7h-2V4zM8 6h8v5.5c0 1.93-.58 3.5-4 3.5s-4-1.57-4-3.5V6z" fill="currentColor"/></svg></span><span class="navbar_item_title">Leaderboard</span></a><a class="nav-link site_navbar_item" href="/badges"><span class="site_navbar_icon_svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 0 90 100"><path d="M68.8 0H6.4A6.4 6.4 0 0 0 0 6.4v55.7a6.5 6.5 0 0 0 2.7 5.3l31.1 22.3a6.4 6.4 0 0 0 7.6 0l31.3-23a6.4 6.4 0 0 0 2.6-5.2v-55A6.4 6.4 0 0 0 68.8 0zM48.5 72.8 15.5 57V42l15.8-7.5-10.1-4.9-5.7 2.8v-19l44.3 21-31.6 15.1z" fill="currentColor"/></svg></span><span class="navbar_item_title">RoliBadges</span></a></div></div><div class="nav-item navbar_menu_item_outer"><a class="nav-link navbar_menu_item_inner" href="/deals"><div class="site_navbar_menu_icon_svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" xml:space="preserve" fill-rule="evenodd" clip-rule="evenodd" stroke-linejoin="round" stroke-miterlimit="2"><path d="M5.1 8.81c.87 0 1.59-.72 1.59-1.6 0-.87-.72-1.58-1.6-1.58-.87 0-1.59.71-1.59 1.59 0 .87.72 1.6 1.6 1.6Zm12.65 2.74a2.12 2.12 0 0 1 0 3.01l-5.31 5.32a2.12 2.12 0 0 1-1.5.62 2.12 2.12 0 0 1-1.5-.62L2 12.44a2.12 2.12 0 0 1-.63-1.5V5.63c0-1.17.96-2.13 2.13-2.13H8.8a2.12 2.12 0 0 1 1.5.62l7.44 7.43Zm-4.12-6.24 1.07-1.06 7.3 7.3a2.12 2.12 0 0 1 0 3.01l-5.71 5.72-1.06-1.06 6.07-6.16-7.67-7.75Z" fill-rule="nonzero" fill="currentColor"/></svg></div><div class="navbar_menu_item_title">Deals</div></a></div><div class="nav-item navbar_menu_item_outer" style="cursor: pointer;"><div class="nav-link navbar_menu_item_inner" onclick="show_global_search_modal();"><div class="site_navbar_menu_icon_svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" transform="rotate(360)"><path d="M464 428 340 304a160 160 0 0 0 31-95 162 162 0 1 0-162 162 160 160 0 0 0 95-31l124 124zM209 320a110 110 0 1 1 111-111 111 111 0 0 1-111 111z" fill="currentColor"/></svg></div><div class="navbar_menu_item_title">Search</div></div></div><div class="nav-item navbar_menu_item_outer dropdown navbar_dropdown_static" style="max-width: 72px;"><div class="nav-link dropdown-toggle navbar_menu_item_inner" id="navbarPlayerDropdown" data-toggle="dropdown" role="navigation" aria-haspopup="true" aria-expanded="false"><div class="site_navbar_menu_icon_svg" id="navbar_player_menu_pfp"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" transform="rotate(360)"><path d="M12 4a4 4 0 0 1 4 4 4 4 0 0 1-4 4 4 4 0 0 1-4-4 4 4 0 0 1 4-4m0 10c4.4 0 8 1.8 8 4v2H4v-2c0-2.2 3.6-4 8-4z" fill="currentColor"/></svg></div><div class="navbar_menu_item_title text-truncate" id="navbar_player_menu_player_name">Account</div></div><div class="dropdown-menu dropdown-menu-md-right" aria-labelledby="navbarPlayerDropdown"><a class="nav-link site_navbar_item" id="navbar_player_menu_verify" href="/verify"><span class="site_navbar_icon_svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" transform="rotate(360)"><path d="M512 64a448 448 0 1 0 0 896 448 448 0 0 0 0-896zm194 302L495 658a32 32 0 0 1-52 0L319 485c-4-5 0-13 6-13h47c10 0 20 5 26 13l71 99 157-218c6-8 16-13 26-13h47c7 0 10 7 7 13z" fill="currentColor"/></svg></span><span class="navbar_item_title">Verify Your Account</span></a><a class="nav-link site_navbar_item d-none" id="navbar_player_menu_profile" href="#"><span class="site_navbar_icon_svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" transform="rotate(360)"><path d="M12 4a4 4 0 0 1 4 4 4 4 0 0 1-4 4 4 4 0 0 1-4-4 4 4 0 0 1 4-4m0 10c4.4 0 8 1.8 8 4v2H4v-2c0-2.2 3.6-4 8-4z" fill="currentColor"/></svg></span><span class="navbar_item_title">My Profile</span></a><a class="nav-link site_navbar_item d-none" id="navbar_player_menu_create_trade_ad" href="#"><span class="site_navbar_icon_svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" transform="rotate(360)"><path d="m10.4 3 1.9-1.8 6.3 6.3-1.8 1.9a2.7 2.7 0 0 0-3.4.3l-.8.8c-.9 1-1 2.3-.3 3.4l-1.9 1.8L8 13.3l-2.8 2.8c-.4.4-3.3 2.7-3.8 2.3s1.9-3.4 2.3-3.8l2.8-2.8-2.4-2.4 1.8-1.9c1 .7 2.5.6 3.4-.3l.8-.8c1-.9 1-2.3.3-3.4z" fill="currentColor"/></svg></span><span class="navbar_item_title">Create Trade Ad</span></a><a class="nav-link site_navbar_item d-none" id="navbar_player_menu_my_trade_ads" href="#"><span class="site_navbar_icon_svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12" xml:space="preserve" fill-rule="evenodd" clip-rule="evenodd" stroke-linejoin="round" stroke-miterlimit="2"><path d="M1.84.83C1.27.83.8 1.42.8 2.13v4.52c0 .7.47 1.29 1.04 1.29h5.72c.57 0 1.04-.59 1.04-1.3V2.14c0-.71-.47-1.3-1.04-1.3H1.84Zm1.3 8.72c-.48 0-.9-.4-1.01-.97h5.7c.7 0 1.3-.73 1.3-1.61V2.49c.45.15.77.66.77 1.25v3.23c0 1.42-.94 2.58-2.08 2.58H3.14Zm1.3 1.62c-.47 0-.9-.4-1-.97H8.2c1.21 0 2.21-1.24 2.21-2.75V4.1c.46.15.78.67.78 1.25v2.1c0 2.04-1.35 3.72-2.99 3.72H4.44Z" fill="currentColor" fill-rule="nonzero"/></svg></span><span class="navbar_item_title">My Trade Ads</span></a><a class="nav-link site_navbar_item d-none" id="navbar_player_menu_trade_settings" href="#"><span class="site_navbar_icon_svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" transform="rotate(360)"><path d="M19.1 13a7 7 0 0 0 0-2l2-1.5a.5.5 0 0 0 .2-.6l-2-3.3a.5.5 0 0 0-.5-.3l-2.4 1a7 7 0 0 0-1.6-1l-.4-2.5a.5.5 0 0 0-.5-.4h-3.8c-.3 0-.5.2-.5.4l-.4 2.6-1.6.9-2.4-1c-.2 0-.4 0-.6.3L2.7 8.9c0 .2 0 .4.2.6l2 1.6-.1.9v1l-2 1.5a.5.5 0 0 0 0 .6l1.8 3.3c.2.3.4.3.6.3l2.4-1 1.6 1 .4 2.5c0 .2.2.4.5.4h3.8c.3 0 .5-.2.5-.4l.4-2.6 1.6-.9 2.4 1c.2 0 .4 0 .6-.3l1.9-3.3-.1-.6-2-1.6zM12 15.5a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z" fill="currentColor"/></svg></span><span class="navbar_item_title">My Trade Settings</span></a><div class="dropdown-divider" id="navbar_player_menu_logout_divider"></div><a class="nav-link site_navbar_item d-none" id="navbar_player_menu_logout" href="#"><span class="site_navbar_icon_svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" transform="rotate(360)"><path d="M16 17v-3H9v-4h7V7l5 5-5 5M14 2a2 2 0 012 2v2h-2V4H5v16h9v-2h2v2a2 2 0 01-2 2H5a2 2 0 01-2-2V4a2 2 0 012-2h9z" fill="currentColor"/></svg></span><span class="navbar_item_title">Logout</span></a></div></div><div class="nav-item navbar_menu_item_outer dropdown navbar_dropdown_static"><div class="nav-link dropdown-toggle navbar_menu_item_inner" id="navbarMoreFeaturesDropdown" data-toggle="dropdown" role="navigation" aria-haspopup="true" aria-expanded="false"><div class="site_navbar_menu_icon_svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" transform="rotate(360)"><path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z" fill="currentColor"/></svg></div><div class="navbar_menu_item_title">More</div></div><div class="dropdown-menu dropdown-menu-md-right" aria-labelledby="navbarMoreFeaturesDropdown"><a class="nav-link site_navbar_item" href="/discordbots"><span class="site_navbar_icon_svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" transform="rotate(360)"><path d="M12 2a2 2 0 0 1 2 2 2 2 0 0 1-1 1.7V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1H2a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.7A2 2 0 0 1 10 4a2 2 0 0 1 2-2M7.5 13A2.5 2.5 0 0 0 5 15.5 2.5 2.5 0 0 0 7.5 18a2.5 2.5 0 0 0 2.5-2.5A2.5 2.5 0 0 0 7.5 13m9 0a2.5 2.5 0 0 0-2.5 2.5 2.5 2.5 0 0 0 2.5 2.5 2.5 2.5 0 0 0 2.5-2.5 2.5 2.5 0 0 0-2.5-2.5z" fill="currentColor"/></svg></span><span class="navbar_item_title">Discord Bots</span></a><a class="nav-link site_navbar_item" href="/articles"><span class="site_navbar_icon_svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M19 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2m-5 14H7v-2h7zm3-4H7v-2h10zm0-4H7V7h10z"/></svg></span><span class="navbar_item_title">Articles</span></a><a class="nav-link site_navbar_item" href="/preferences"><span class="site_navbar_icon_svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" transform="rotate(360)"><path d="M19.1 13a7 7 0 0 0 0-2l2-1.5a.5.5 0 0 0 .2-.6l-2-3.3a.5.5 0 0 0-.5-.3l-2.4 1a7 7 0 0 0-1.6-1l-.4-2.5a.5.5 0 0 0-.5-.4h-3.8c-.3 0-.5.2-.5.4l-.4 2.6-1.6.9-2.4-1c-.2 0-.4 0-.6.3L2.7 8.9c0 .2 0 .4.2.6l2 1.6-.1.9v1l-2 1.5a.5.5 0 0 0 0 .6l1.8 3.3c.2.3.4.3.6.3l2.4-1 1.6 1 .4 2.5c0 .2.2.4.5.4h3.8c.3 0 .5-.2.5-.4l.4-2.6 1.6-.9 2.4 1c.2 0 .4 0 .6-.3l1.9-3.3-.1-.6-2-1.6zM12 15.5a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z" fill="currentColor"/></svg></span><span class="navbar_item_title">Preferences</span></a><div class="dropdown-divider"></div><a class="nav-link site_navbar_item" href="https://discord.gg/rolimons" target="_blank" rel="noopener"><span class="site_navbar_icon_svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" transform="rotate(360)"><path d="M9.6 10.97c-.55 0-.98.48-.98 1.06 0 .57.44 1.05.97 1.05.54 0 .97-.48.97-1.05.01-.58-.43-1.06-.97-1.06zm3.46 0c-.54 0-.97.48-.97 1.06 0 .57.44 1.05.97 1.05.54 0 .97-.48.97-1.05 0-.58-.43-1.06-.97-1.06z" fill="currentColor"/><path d="M17.68 3H4.95A1.95 1.95 0 0 0 3 4.96V17.8c0 1.08.87 1.96 1.95 1.96h10.77l-.5-1.76 1.21 1.13 1.15 1.06L19.63 22V4.96A1.95 1.95 0 0 0 17.68 3zM14 15.4l-.63-.76c1.25-.36 1.72-1.13 1.72-1.13a5.5 5.5 0 0 1-1.09.56 6.68 6.68 0 0 1-3.84.4 7.94 7.94 0 0 1-1.4-.41 5.4 5.4 0 0 1-.69-.33L8 13.7a.12.12 0 0 1-.04-.03l-.27-.16s.46.76 1.67 1.12l-.64.79c-2.1-.07-2.9-1.45-2.9-1.45 0-3.06 1.37-5.54 1.37-5.54 1.37-1.02 2.67-1 2.67-1l.1.12c-1.72.5-2.5 1.25-2.5 1.25l.56-.28a7.16 7.16 0 0 1 2.15-.6l.17-.02a7.76 7.76 0 0 1 4.77.9s-.75-.72-2.36-1.21l.13-.15s1.3-.03 2.67 1c0 0 1.37 2.48 1.37 5.53 0 0-.81 1.38-2.91 1.45z" fill="currentColor"/></svg></span><span class="navbar_item_title">Discord Server</span></a><a class="nav-link site_navbar_item" href="https://discord.gg/WBJ6C8Yn6h" target="_blank" rel="noopener"><span class="site_navbar_icon_svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" transform="rotate(360)"><path d="M11.5 2a8.5 8.5 0 0 0 0 17h.5v3c4.9-2.3 8-7 8-11.5C20 5.8 16.2 2 11.5 2zm1 14.5h-2v-2h2v2zm0-3.5h-2c0-3.3 3-3 3-5 0-1.1-.9-2-2-2s-2 .9-2 2h-2a4 4 0 1 1 8 0c0 2.5-3 2.8-3 5z" fill="currentColor"/></svg></span><span class="navbar_item_title">Support Server</span></a></div></div></div></div></nav>
+<div id="page_content_container">
+<div id="left_gutter"></div>
+<div id="page_content_body">
+<h1 class="h1_std" style="margin-bottom: 4px;">Roblox Item Table</h1>
+<div class="itemtable-toolbar" id="itemtable_toolbar">
+  <div class="itemtable-range-group">
+    <div class="itemtable-number-control" data-metric="best_price" data-bound="min">
+      <span class="itemtable-number-label">Best Price Min</span>
+      <input class="itemtable-number-input" type="number" min="0" inputmode="numeric" autocomplete="off">
+      <button class="itemtable-number-clear" type="button" title="Clear">×</button>
+    </div>
+    <div class="itemtable-number-control" data-metric="best_price" data-bound="max">
+      <span class="itemtable-number-label">Best Price Max</span>
+      <input class="itemtable-number-input" type="number" min="0" inputmode="numeric" autocomplete="off">
+      <button class="itemtable-number-clear" type="button" title="Clear">×</button>
+    </div>
+    <div class="itemtable-number-control" data-metric="rap" data-bound="min">
+      <span class="itemtable-number-label">RAP Min</span>
+      <input class="itemtable-number-input" type="number" min="0" inputmode="numeric" autocomplete="off">
+      <button class="itemtable-number-clear" type="button" title="Clear">×</button>
+    </div>
+    <div class="itemtable-number-control" data-metric="rap" data-bound="max">
+      <span class="itemtable-number-label">RAP Max</span>
+      <input class="itemtable-number-input" type="number" min="0" inputmode="numeric" autocomplete="off">
+      <button class="itemtable-number-clear" type="button" title="Clear">×</button>
+    </div>
+    <div class="itemtable-number-control" data-metric="available" data-bound="min">
+      <span class="itemtable-number-label">Available Min</span>
+      <input class="itemtable-number-input" type="number" min="0" inputmode="numeric" autocomplete="off">
+      <button class="itemtable-number-clear" type="button" title="Clear">×</button>
+    </div>
+    <div class="itemtable-number-control" data-metric="available" data-bound="max">
+      <span class="itemtable-number-label">Available Max</span>
+      <input class="itemtable-number-input" type="number" min="0" inputmode="numeric" autocomplete="off">
+      <button class="itemtable-number-clear" type="button" title="Clear">×</button>
+    </div>
+    <div class="itemtable-number-control" data-metric="hoarded" data-bound="min">
+      <span class="itemtable-number-label">% Hoarded Min</span>
+      <input class="itemtable-number-input" type="number" min="0" inputmode="numeric" autocomplete="off">
+      <button class="itemtable-number-clear" type="button" title="Clear">×</button>
+    </div>
+    <div class="itemtable-number-control" data-metric="hoarded" data-bound="max">
+      <span class="itemtable-number-label">% Hoarded Max</span>
+      <input class="itemtable-number-input" type="number" min="0" inputmode="numeric" autocomplete="off">
+      <button class="itemtable-number-clear" type="button" title="Clear">×</button>
+    </div>
+  </div>
+  <label class="itemtable-toggle-control btn btn-secondary itemtable-toolbar-button" style="margin: 0;">
+    <input type="checkbox" class="itemtable-switch-input" id="valued_only_toggle">
+    <span class="itemtable-switch-slider"></span>
+    <span style="margin-left: 6px;">Valued Only</span>
+  </label>
+  <div class="colvis-wrap">
+    <details class="colvis-details">
+      <summary class="btn btn-secondary itemtable-toolbar-button">Columns</summary>
+      <div class="colvis-menu" id="colvis_menu"></div>
+    </details>
+  </div>
+</div>
+<div class="dataTables_wrapper dt-bootstrap4" style="margin-top: 12px;">
+  <div class="row">
+    <div class="col-sm-12 col-md-6">
+      <div class="dataTables_length" id="itemtable_table_length">
+        <label>Show <select name="itemtable_table_length" class="custom-select custom-select-sm form-control form-control-sm"><option value="10">10</option><option value="25" selected>25</option><option value="50">50</option><option value="100">100</option></select> entries</label>
+      </div>
+    </div>
+    <div class="col-sm-12 col-md-6">
+      <div class="dataTables_filter" id="itemtable_table_filter">
+        <label>Search: <input type="search" class="form-control form-control-sm" placeholder="" aria-controls="itemtable_table"></label>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-sm-12">
+      <table id="itemtable_table" class="table table-dark table-sm dataTable" style="width: 100%;"><thead></thead><tbody></tbody></table>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-sm-12 col-md-5"><div class="dataTables_info" id="itemtable_table_info">Showing 0 to 0 of 0 entries</div></div>
+    <div class="col-sm-12 col-md-7"><div class="dataTables_paginate paging_simple_numbers" id="itemtable_table_paginate"><ul class="pagination"></ul></div></div>
+  </div>
+</div>
+</div>
+<div id="right_gutter"></div>
+</div>
+<script src="data/limited_items.js"></script>
+<script src="js/itemtable.js"></script>
+</body></html>
