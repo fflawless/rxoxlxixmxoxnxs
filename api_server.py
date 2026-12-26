@@ -420,7 +420,288 @@ def get_item(item_id: int) -> dict | None:
     return attach_chart_data(item_id, item)
 
 
+
+
+PLAYER_THUMB_DIR = ROOT / "static" / "player_thumbs"
+_player_cache = {}
+_PLAYER_CACHE_TTL = 30.0
+_player_locks = {}
+_player_lock_guard = threading.Lock()
+
+def _player_lock(uid):
+    with _player_lock_guard:
+        lk = _player_locks.get(uid)
+        if lk is None:
+            lk = threading.Lock()
+            _player_locks[uid] = lk
+        return lk
+
+def fetch_user_details(user_id: int):
+    payload = chrono_json(f"{BASE_URL}/apisite/users/v1/users/{user_id}")
+    if isinstance(payload, dict) and payload.get("id"):
+        return payload
+    return None
+
+def fetch_user_inventory(user_id: int):
+    items = []
+    cursor = ""
+    for _ in range(50):
+        url = f"{BASE_URL}/apisite/inventory/v1/users/{user_id}/assets/collectibles"
+        if cursor:
+            url += f"?cursor={cursor}"
+        payload = chrono_json(url)
+        if not isinstance(payload, dict):
+            break
+        data = payload.get("data") or []
+        if not isinstance(data, list):
+            break
+        items.extend(data)
+        cursor = payload.get("nextPageCursor") or ""
+        if not cursor:
+            break
+    return items
+
+def fetch_user_avatar_url(user_id: int):
+    url = f"{BASE_URL}/apisite/thumbnails/v1/users/avatar?userIds={user_id}&size=420x420&format=Png&isCircular=false"
+    payload = chrono_json(url)
+    if isinstance(payload, dict):
+        for entry in payload.get("data") or []:
+            if isinstance(entry, dict) and entry.get("imageUrl"):
+                return entry["imageUrl"]
+    url2 = f"{BASE_URL}/apisite/thumbnails/v1/users/avatar-headshot?userIds={user_id}&size=420x420&format=Png&isCircular=false"
+    payload2 = chrono_json(url2)
+    if isinstance(payload2, dict):
+        for entry in payload2.get("data") or []:
+            if isinstance(entry, dict) and entry.get("imageUrl"):
+                return entry["imageUrl"]
+    return None
+
+def download_player_thumb(user_id: int, img_url: str):
+    if not img_url:
+        return None
+    PLAYER_THUMB_DIR.mkdir(parents=True, exist_ok=True)
+    out = PLAYER_THUMB_DIR / f"{user_id}.png"
+    if out.exists() and out.stat().st_size > 500:
+        return f"/static/player_thumbs/{user_id}.png"
+    headers = {"User-Agent": UA}
+    ck = build_cookie()
+    if ck:
+        headers["Cookie"] = ck
+    try:
+        req = urllib.request.Request(img_url, headers=headers)
+        with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+            raw = r.read()
+        if raw:
+            out.write_bytes(raw)
+            return f"/static/player_thumbs/{user_id}.png"
+    except Exception:
+        pass
+    return None
+
+def fetch_user_thumb(user_id: int):
+    local = PLAYER_THUMB_DIR / f"{user_id}.png"
+    if local.exists() and local.stat().st_size > 500:
+        return f"/static/player_thumbs/{user_id}.png"
+    img_url = fetch_user_avatar_url(user_id)
+    if img_url:
+        lp = download_player_thumb(user_id, img_url)
+        if lp:
+            return lp
+    if COOKIE_HEADER:
+        try:
+            url = f"{BASE_URL}/apisite/thumbnails/v1/batch"
+            body = [{"requestId": "0", "targetId": user_id, "type": "User", "size": "420x420", "format": "Png"}]
+            payload = chrono_json(url, method="POST", body=body, auth=True)
+            if isinstance(payload, dict):
+                for entry in payload.get("data") or []:
+                    if isinstance(entry, dict) and entry.get("imageUrl"):
+                        lp = download_player_thumb(user_id, entry["imageUrl"])
+                        if lp:
+                            return lp
+        except Exception:
+            pass
+    return None
+
+def get_player(user_id: int):
+    now = time.time()
+    cached = _player_cache.get(user_id)
+    if cached and now - cached[0] < _PLAYER_CACHE_TTL:
+        return cached[1]
+    with _player_lock(user_id):
+        cached = _player_cache.get(user_id)
+        if cached and now - cached[0] < _PLAYER_CACHE_TTL:
+            return cached[1]
+
+        details = None
+        inv_raw = []
+        with ThreadPoolExecutor(max_workers=2) as ex:
+            fut_d = ex.submit(fetch_user_details, user_id)
+            fut_i = ex.submit(fetch_user_inventory, user_id)
+            try:
+                details = fut_d.result(timeout=20)
+            except Exception:
+                details = None
+            try:
+                inv_raw = fut_i.result(timeout=20)
+            except Exception:
+                inv_raw = []
+        if not details:
+            return None
+
+        grouped = {}
+        for it in inv_raw:
+            if not isinstance(it, dict):
+                continue
+            aid = it.get("assetId")
+            if not aid:
+                continue
+            try:
+                aid = int(aid)
+            except Exception:
+                continue
+            if aid not in grouped:
+                grouped[aid] = {
+                    "assetId": aid,
+                    "name": it.get("name") or f"Asset #{aid}",
+                    "serialNumber": it.get("serialNumber"),
+                    "assetTypeId": it.get("assetTypeId"),
+                    "isLimited": bool(it.get("isLimited")),
+                    "isLimitedUnique": bool(it.get("isLimitedUnique")),
+                    "quantity": 0,
+                    "recentAveragePrice": it.get("recentAveragePrice") or 0,
+                }
+            grouped[aid]["quantity"] += 1
+            if grouped[aid]["serialNumber"] is None and it.get("serialNumber") is not None:
+                grouped[aid]["serialNumber"] = it.get("serialNumber")
+
+        rows = {}
+        if grouped:
+            placeholders = ",".join("?" for _ in grouped)
+            for r in db_rows(
+                f"SELECT i.id, i.name, i.lowest_price, i.thumbnail_url, s.rap, s.value, s.stock, i.item_restrictions "
+                f"FROM items i LEFT JOIN item_stats s ON s.item_id=i.id WHERE i.id IN ({placeholders})",
+                tuple(grouped.keys()),
+            ):
+                rows[int(r["id"])] = r
+
+        inv_out = []
+        total_value = 0.0
+        total_rap = 0.0
+        collectibles = 0
+        missing_thumb_ids = []
+
+        for aid, g in grouped.items():
+            row = rows.get(aid)
+            rap = None
+            value = None
+            thumb = f"/static/thumbs/{aid}.png"
+            if row:
+                rap = row["rap"]
+                value = row["value"]
+            if rap is None or rap == 0:
+                rap = g.get("recentAveragePrice") or 0
+            if value is None:
+                value = "Not Assigned"
+            try:
+                rv = float(rap) if rap not in (None, "") else 0.0
+            except Exception:
+                rv = 0.0
+            if not (THUMB_DIR / f"{aid}.png").exists():
+                if not (row and row["thumbnail_url"]):
+                    missing_thumb_ids.append(aid)
+            try:
+                qty = int(g["quantity"] or 1)
+            except Exception:
+                qty = 1
+            if g["isLimited"]:
+                collectibles += 1
+            total_rap += rv * qty
+            if isinstance(value, (int, float)):
+                total_value += float(value) * qty
+            inv_out.append({
+                "assetId": aid,
+                "name": g["name"],
+                "serialNumber": g["serialNumber"],
+                "assetTypeId": g["assetTypeId"],
+                "isLimited": g["isLimited"],
+                "isLimitedUnique": g["isLimitedUnique"],
+                "quantity": qty,
+                "rap": rv,
+                "value": value,
+                "thumbnailUrl": thumb,
+            })
+
+        inv_out.sort(key=lambda x: (x["rap"] if isinstance(x["rap"], (int, float)) else 0), reverse=True)
+
+        if missing_thumb_ids:
+            def _bg_thumbs(ids=list(missing_thumb_ids)):
+                try:
+                    fetch_thumb_batch(ids)
+                except Exception:
+                    pass
+            threading.Thread(target=_bg_thumbs, daemon=True).start()
+
+        avatar_url = fetch_user_thumb(user_id)
+
+        con = db.init_db()
+        try:
+            con.execute("CREATE TABLE IF NOT EXISTS player_snapshots (id INTEGER PRIMARY KEY AUTOINCREMENT, player_id INTEGER NOT NULL, total_value REAL, total_rap REAL, collectibles INTEGER, captured_at INTEGER NOT NULL)")
+            con.execute("CREATE INDEX IF NOT EXISTS idx_player_snapshots_player ON player_snapshots(player_id, captured_at)")
+            last = con.execute("SELECT captured_at FROM player_snapshots WHERE player_id = ? ORDER BY captured_at DESC LIMIT 1", (user_id,)).fetchone()
+            if not last or now - (last[0] or 0) >= 60:
+                con.execute("INSERT INTO player_snapshots(player_id, total_value, total_rap, collectibles, captured_at) VALUES (?,?,?,?,?)",
+                            (user_id, total_value, total_rap, collectibles, int(now)))
+                con.commit()
+            hist_rows = con.execute("SELECT total_value, total_rap, collectibles, captured_at FROM player_snapshots WHERE player_id = ? ORDER BY captured_at ASC", (user_id,)).fetchall()
+        finally:
+            con.close()
+        history = [{"timestamp": int(r["captured_at"]) * 1000, "value": r["total_value"] or 0, "rap": r["total_rap"] or 0, "count": r["collectibles"] or 0} for r in hist_rows]
+
+        user_rap = details.get("inventoryRap")
+        if user_rap is None:
+            user_rap = total_rap
+
+        result = {
+            "player": {
+                "id": int(details.get("id") or user_id),
+                "name": details.get("name") or f"User {user_id}",
+                "displayName": details.get("displayName") or details.get("name") or f"User {user_id}",
+                "created": details.get("created"),
+                "description": details.get("description"),
+                "isBanned": bool(details.get("isBanned")),
+                "hasVerifiedBadge": bool(details.get("hasVerifiedBadge")),
+                "hasStaffBadge": bool(details.get("hasStaffBadge")),
+                "hasStarCreatorBadge": bool(details.get("hasStarCreatorBadge")),
+                "isStaff": bool(details.get("isStaff")),
+                "supporterTier": details.get("supporterTier"),
+                "inventoryRap": user_rap,
+                "totalRap": total_rap,
+                "totalValue": total_value,
+                "collectibles": collectibles,
+                "avatarUrl": avatar_url,
+            },
+            "inventory": inv_out,
+            "history": history,
+        }
+        _player_cache[user_id] = (now, result)
+        return result
+
+
 class Handler(BaseHTTPRequestHandler):
+
+    def send_not_found(self):
+        f = ROOT / "404.html"
+        if f.exists() and f.is_file():
+            self.send_bytes(404, f.read_bytes(), "text/html; charset=utf-8")
+        else:
+            self.send_bytes(404, b"<h1>404 Not Found</h1>", "text/html; charset=utf-8")
+
+    def send_error(self, code, message=None, explain=None):
+        if code == 404:
+            self.send_not_found()
+            return
+        super().send_error(code, message, explain)
+
     def log_message(self, fmt, *args):
         pass
 
@@ -462,14 +743,98 @@ class Handler(BaseHTTPRequestHandler):
 
     def serve_file(self, path: Path):
         if not path.exists() or not path.is_file():
-            self.send_error(404, "Not found")
+            self.send_not_found()
             return
         self.send_bytes(200, path.read_bytes(), self.guess_type(path))
 
     def do_GET(self):
         raw_path = unquote(urlparse(self.path).path)
 
+        m_player_api = re.match(r"^/api/player/(\d+)/?$", raw_path)
+        if m_player_api:
+            player = get_player(int(m_player_api.group(1)))
+            if not player:
+                self.send_json(404, {"error": "Player not found"})
+            else:
+                self.send_json(200, player)
+            return
+
+        if re.match(r"^/player/\d+/?$", raw_path):
+            self.serve_file(ROOT / "player-page.html")
+            return
+
+        m_pthumb = re.match(r"^/static/player_thumbs/(\d+)\.png$", raw_path)
+        if m_pthumb:
+            pid = int(m_pthumb.group(1))
+            local = PLAYER_THUMB_DIR / f"{pid}.png"
+            if not (local.exists() and local.stat().st_size > 500):
+                try:
+                    fetch_user_thumb(pid)
+                except Exception:
+                    pass
+            if local.exists() and local.stat().st_size > 500:
+                self.serve_file(local)
+            else:
+                self.send_error(404, "Player thumbnail not found")
+            return
+
+
         # Trigger sync manually
+        
+        m_players_search = re.match(r"^/api/players/search/?$", raw_path)
+        if m_players_search:
+            q = parse_qs(urlparse(self.path).query).get("q", [""])[0].strip()
+            players = []
+            if q:
+                if q.isdigit():
+                    uid = int(q)
+                    p = get_player(uid)
+                    if p and p.get("player"):
+                        players.append(p["player"])
+                else:
+                    # try ChronoRev user search endpoint
+                    for ep in (
+                        f"{BASE_URL}/apisite/users/v1/users/search?keyword={urllib.parse.quote(q)}&limit=10",
+                        f"{BASE_URL}/apisite/users/v1/users/search?username={urllib.parse.quote(q)}&limit=10",
+                    ):
+                        payload = chrono_json(ep)
+                        if isinstance(payload, dict):
+                            for u in (payload.get("data") or payload.get("users") or []):
+                                if isinstance(u, dict) and u.get("id"):
+                                    players.append({
+                                        "id": u.get("id"),
+                                        "name": u.get("name") or u.get("username") or "",
+                                        "displayName": u.get("displayName") or u.get("name") or "",
+                                        "avatarUrl": f"/static/player_thumbs/{u.get('id')}.png",
+                                    })
+                            if players:
+                                break
+            self.send_json(200, {"players": players[:20]})
+            return
+
+        m_players_featured = re.match(r"^/api/players/featured/?$", raw_path)
+        if m_players_featured:
+            rows = db_rows(
+                "SELECT player_id, total_value, total_rap, collectibles, captured_at "
+                "FROM player_snapshots ps "
+                "WHERE captured_at = (SELECT MAX(captured_at) FROM player_snapshots WHERE player_id = ps.player_id) "
+                "ORDER BY total_value DESC LIMIT 12"
+            )
+            players = []
+            for r in rows:
+                uid = int(r["player_id"])
+                players.append({
+                    "id": uid,
+                    "name": f"Player {uid}",
+                    "displayName": f"Player {uid}",
+                    "totalValue": r["total_value"],
+                    "inventoryRap": r["total_rap"],
+                    "collectibles": r["collectibles"],
+                    "avatarUrl": f"/static/player_thumbs/{uid}.png",
+                })
+            self.send_json(200, {"players": players})
+            return
+
         if raw_path == "/api/sync":
             threading.Thread(target=sync_from_api, daemon=True).start()
             self.send_json(200, {"status": "sync started"})

@@ -70,6 +70,16 @@ CREATE TABLE IF NOT EXISTS item_stats (
 CREATE INDEX IF NOT EXISTS idx_items_limited     ON items(limited);
 CREATE INDEX IF NOT EXISTS idx_stats_updated     ON item_stats(updated_at);
 CREATE INDEX IF NOT EXISTS idx_snapshots_item_ts ON resale_snapshots(item_id, captured_at);
+
+CREATE TABLE IF NOT EXISTS player_snapshots (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    player_id INTEGER NOT NULL,
+    total_value REAL,
+    total_rap REAL,
+    collectibles INTEGER,
+    captured_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_player_snapshots_player ON player_snapshots(player_id, captured_at);
 """
 
 def connect(path: str = DB_PATH) -> sqlite3.Connection:
