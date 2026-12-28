@@ -3,3 +3,4 @@ nohup: ignoring input
 2026-12-26 17:56:51 INFO watcher online — cycle=20s max_id=2000 known=334 limiteds=34
 2026-12-26 17:56:51 INFO HTTP server on http://0.0.0.0:3000
 2026-12-26 17:57:24 INFO initial full sync done
+2026-12-26 18:32:07 INFO search found 1 new ids: [388]
